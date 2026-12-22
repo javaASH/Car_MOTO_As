@@ -34,7 +34,7 @@ Z-layer tokens: `--z-architecture 1, --z-wall-title 2, --z-platform 3, --z-vehic
 ## Status
 - Phase 1, 1.1 and Phase 2 (scroll-driven horizontal showroom, mobile/reduced-motion fallback) done.
 - Placeholder car: `public/vehicles/placeholder-coupe.svg` (1600×600, groundLine 532/600). Final asset needed: transparent WebP 3200×1400, side/low ¾ view, at `public/vehicles/<id>/hero.webp`; then set `isPlaceholder: false` and its `groundLine`.
-- Not pushed yet. Remote: `origin` https://github.com/javaASH/Car_MOTO_As.git. First commit `a838133` still contains the real email (user was asked whether to rewrite it before pushing; undecided).
+- Pushed to `origin/main` (https://github.com/javaASH/Car_MOTO_As.git); `main` tracks `origin/main`. First commit `a838133` contains the user's real email (already public).
 - Future phases (not started): Phase 3 Three.js/3D inspection, hotspots, configurator, Phase 6 engine audio.
 
 ## Rules
