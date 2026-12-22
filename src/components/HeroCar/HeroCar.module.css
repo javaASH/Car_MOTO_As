@@ -10,6 +10,9 @@
 .car {
   width: 100%;
   height: auto;
+}
+
+.entrance {
   animation: arrive 1.6s var(--ease-cinematic) both;
 }
 

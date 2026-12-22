@@ -1,0 +1,60 @@
+.sequence {
+  display: none;
+}
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .sequence {
+    display: block;
+    overflow-x: clip;
+  }
+}
+
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  gap: clamp(1rem, 3vh, 1.75rem);
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding: clamp(2.5rem, 8vh, 4.5rem) var(--gutter);
+  border-top: 1px solid var(--line);
+  background: linear-gradient(to bottom, var(--color-obsidian), var(--color-carbon) 70%, var(--color-obsidian));
+}
+
+.top,
+.bottom {
+  position: relative;
+  z-index: var(--z-foreground);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+/* Stage needs a definite height (container-type: size). */
+.stage {
+  height: min(62vh, 42vw);
+}
+
+.bottom {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 767px) {
+  .stage {
+    height: max(76vw, 280px);
+  }
+}

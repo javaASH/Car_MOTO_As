@@ -11,6 +11,26 @@
   color: var(--fg-muted);
 }
 
+.figures {
+  display: flex;
+  align-items: baseline;
+}
+
+/* All positions share one slot; the active one is visible. */
+.reel {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.item {
+  grid-area: 1 / 1;
+}
+
+.item[data-active="false"] {
+  visibility: hidden;
+  opacity: 0;
+}
+
 .current {
   color: var(--fg);
 }

@@ -97,62 +97,6 @@
   text-align: right;
 }
 
-/*
- * Showroom coordinate system. Every showroom layer positions itself from these:
- *   --img-w / --img-h  rendered size of the vehicle image (aspect from vehicle data)
- *   --car-x            horizontal centre of the vehicle (slightly left of centre)
- *   --ground-y         floor line where the tyres meet the platform
- * --img-ratio and --ground are set inline from the vehicle data.
- */
-.showroom {
-  position: relative;
-  min-height: 0;
-  container-type: size;
-  --img-w: min(76cqw, 205cqh);
-  --img-h: calc(var(--img-w) * var(--img-ratio));
-  --car-x: 47cqw;
-  --ground-y: 80cqh;
-}
-
-/* Layer 2 — architectural lighting: light cone onto the plinth, wall/floor junction, floor plane. */
-.architecture {
-  position: absolute;
-  z-index: var(--z-architecture);
-  top: 0;
-  left: 50%;
-  width: 100vw;
-  height: 100%;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-/* Floor plane, starting where the wall meets the floor just behind the plinth. */
-.architecture::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--ground-y) - var(--img-w) * 0.05);
-  height: 100vh;
-  background:
-    linear-gradient(to right, transparent, rgba(184, 189, 195, 0.16) 30%, rgba(184, 189, 195, 0.16) 70%, transparent) top / 100% 1px no-repeat,
-    linear-gradient(to bottom, rgba(20, 22, 25, 0.95), var(--color-obsidian) 40%);
-}
-
-/* Overhead light falling onto the vehicle and plinth. */
-.architecture::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: calc(50% - 50cqw + var(--car-x));
-  width: calc(var(--img-w) * 1.25);
-  height: var(--ground-y);
-  transform: translateX(-50%);
-  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
-  background: linear-gradient(to bottom, rgba(241, 240, 236, 0.03), rgba(241, 240, 236, 0.01) 75%, transparent);
-  filter: blur(44px);
-}
-
 .bottomRow {
   display: flex;
   align-items: flex-end;
@@ -160,6 +104,27 @@
   gap: 2rem;
   padding-top: clamp(1rem, 2.5vh, 1.5rem);
   border-top: 1px solid var(--line);
+}
+
+/* All vehicles' metadata share one slot; the timeline hands over between them. */
+.metaStack {
+  display: grid;
+  min-width: 0;
+}
+
+.metaItem {
+  grid-area: 1 / 1;
+}
+
+.metaLater {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .metaLater {
+    display: none;
+  }
 }
 
 /* Tablet: headline breaks to two lines, supporting text below. */
@@ -184,12 +149,6 @@
     padding-bottom: 0;
   }
 
-  .showroom {
-    margin-inline: calc(var(--gutter) * -1);
-    --img-w: min(88cqw, 195cqh);
-    --ground-y: 78cqh;
-    --car-x: 48cqw;
-  }
 }
 
 /* Mobile: content flows naturally; the showroom keeps a minimum stage height. */
@@ -204,12 +163,6 @@
     font-size: clamp(2.25rem, 10.5vw, 3.25rem);
   }
 
-  .showroom {
-    min-height: max(76vw, 280px);
-    --img-w: min(100cqw, 160cqh);
-    --car-x: 49cqw;
-    --ground-y: 68cqh;
-  }
 }
 
 /* Short landscape viewports (small laptops, phones on their side). */

@@ -1,17 +1,24 @@
 .wall {
   position: absolute;
   z-index: var(--z-wall-title);
-  left: 50%;
+  left: 0;
+  right: 0;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
   /* Baseline sits just below the roofline so the car overlaps only the lower letters. */
   bottom: calc(100cqh - var(--ground-y) + var(--img-h) * 0.45);
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform: translateX(-50%);
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
-  animation: settle 2s var(--ease-cinematic) both;
+}
+
+/* backwards fill: once finished it releases opacity so scroll animation can take over. */
+.entrance {
+  animation: settle 2s var(--ease-cinematic) backwards;
 }
 
 .brand {

@@ -1,19 +1,15 @@
 import Navbar from "@/components/Navbar/Navbar";
 import HeroSection from "@/components/HeroSection/HeroSection";
-import { featuredVehicleIndex, vehicles } from "@/data/vehicles";
+import VehicleSequence from "@/components/VehicleShowroom/VehicleSequence";
+import { vehicles } from "@/data/vehicles";
 
 export default function Home() {
-  const vehicle = vehicles[featuredVehicleIndex];
-
   return (
     <>
       <Navbar />
       <main id="main">
-        <HeroSection
-          vehicle={vehicle}
-          position={featuredVehicleIndex + 1}
-          total={vehicles.length}
-        />
+        <HeroSection vehicles={vehicles} />
+        <VehicleSequence vehicles={vehicles} />
       </main>
     </>
   );
