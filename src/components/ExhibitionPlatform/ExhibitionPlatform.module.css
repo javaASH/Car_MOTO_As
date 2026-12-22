@@ -1,0 +1,69 @@
+.platform,
+.floorEffects {
+  --plat-w: calc(var(--img-w) * 0.94);
+  /* Depth of the top surface, front face height, and the viewer's height above the plinth. */
+  --plat-d: calc(var(--img-w) * 0.2);
+  --plat-h: max(8px, 1.5cqh);
+  --eye: calc(var(--img-w) * -0.4);
+  /* The tyres touch the middle of the top surface, which projects slightly above its front edge. */
+  --plat-top: calc(var(--ground-y) + var(--plat-d) * 0.087);
+}
+
+.platform {
+  position: absolute;
+  z-index: var(--z-platform);
+  left: var(--car-x);
+  top: var(--plat-top);
+  width: var(--plat-w);
+  height: var(--plat-h);
+  transform: translateX(-50%);
+  perspective: calc(var(--img-w) * 2.2);
+  perspective-origin: 50% var(--eye);
+  pointer-events: none;
+}
+
+.box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+/* Top surface: rotated back into the room from the front edge. */
+.top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--plat-d);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  background:
+    radial-gradient(ellipse 40% 34% at 50% 50%, rgba(0, 0, 0, 0.6), transparent 72%),
+    radial-gradient(ellipse 70% 140% at 50% 100%, rgba(241, 240, 236, 0.07), transparent 70%),
+    linear-gradient(to bottom, #24282c 0%, #1a1d20 55%, #131518 100%);
+  box-shadow: inset 0 0 0 1px rgba(184, 189, 195, 0.06);
+}
+
+/* Front face, with a fine line of light catching the leading edge. */
+.front {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #1b1e21 0%, #0c0d0f 100%);
+  box-shadow: inset 0 1px 0 rgba(241, 240, 236, 0.32);
+}
+
+/* Floor effects: the plinth's contact shadow on the floor and a restrained light spill. */
+.floorEffects {
+  position: absolute;
+  z-index: var(--z-floor-fx);
+  left: var(--car-x);
+  top: calc(var(--plat-top) + var(--plat-h));
+  width: calc(var(--plat-w) * 1.35);
+  height: calc(var(--img-w) * 0.12);
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse 38% 26% at 50% 0%, rgba(0, 0, 0, 0.75), transparent 80%),
+    radial-gradient(ellipse 50% 100% at 50% 0%, rgba(184, 189, 195, 0.05), transparent 75%);
+  pointer-events: none;
+}

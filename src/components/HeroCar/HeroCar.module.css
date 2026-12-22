@@ -1,74 +1,39 @@
-.stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  height: 100%;
-}
-
-/* Soft pool of light on the studio floor, anchored under the vehicle. */
-.floor {
+.vehicle {
   position: absolute;
-  left: 50%;
-  bottom: 6%;
-  width: min(110%, 1800px);
-  height: 34%;
-  transform: translateX(-50%);
-  background: radial-gradient(
-    ellipse 50% 50% at 50% 50%,
-    rgba(184, 189, 195, 0.13),
-    rgba(184, 189, 195, 0.04) 45%,
-    transparent 70%
-  );
-  pointer-events: none;
+  z-index: var(--z-vehicle);
+  left: calc(var(--car-x) - var(--img-w) / 2);
+  /* Align the render's tyre contact line with the showroom ground line. */
+  top: calc(var(--ground-y) - var(--img-h) * var(--ground));
+  width: var(--img-w);
 }
 
 .car {
-  position: relative;
   width: 100%;
-  height: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  height: auto;
   animation: arrive 1.6s var(--ease-cinematic) both;
 }
 
 .placeholderNote {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  padding: 0.35rem 0.6rem;
+  top: calc(100% + 1.25rem);
+  right: 6%;
+  padding: 0.3rem 0.55rem;
   border: 1px dashed rgba(197, 164, 109, 0.5);
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.5625rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--accent);
 }
 
 @keyframes arrive {
   from {
     opacity: 0;
-    transform: translateX(2.5%);
+    transform: translateX(2%);
   }
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-/* Narrower viewports: the stage is taller than the car, so size to the car and keep the note beside it. */
-@media (max-width: 1023px) {
-  .stage {
-    height: auto;
-    align-self: center;
-  }
-
-  .car {
-    height: auto;
-  }
-
-  .placeholderNote {
-    position: static;
-    margin-top: 1rem;
   }
 }

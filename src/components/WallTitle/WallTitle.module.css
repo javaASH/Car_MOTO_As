@@ -1,0 +1,57 @@
+.wall {
+  position: absolute;
+  z-index: var(--z-wall-title);
+  left: 50%;
+  /* Baseline sits just below the roofline so the car overlaps the lower letters. */
+  bottom: calc(100cqh - var(--ground-y) + var(--img-h) * 0.36);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  animation: settle 2s var(--ease-cinematic) both;
+}
+
+.brand {
+  margin-bottom: 0.9em;
+  padding-left: 0.7em; /* balances trailing letter-spacing */
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 400;
+  font-size: clamp(0.625rem, 1.3cqw, 1rem);
+  letter-spacing: 0.7em;
+  text-transform: uppercase;
+  color: rgba(184, 189, 195, 0.34);
+}
+
+.model {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 600;
+  /* Scales with the model name's length so any vehicle fits the wall. */
+  font-size: min(calc(92cqw / (var(--chars) * 0.74)), 32cqh);
+  line-height: 0.78;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(
+    to bottom,
+    rgba(184, 189, 195, 0.2) 0%,
+    rgba(184, 189, 195, 0.08) 60%,
+    rgba(184, 189, 195, 0.02) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    letter-spacing: 0.02em;
+  }
+  to {
+    opacity: 1;
+  }
+}

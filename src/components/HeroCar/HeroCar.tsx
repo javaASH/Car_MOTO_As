@@ -6,17 +6,17 @@ interface HeroCarProps {
   image: VehicleImage;
 }
 
+/** The vehicle render. Positioned by the showroom variables set in HeroSection (--car-x, --ground-y, --img-w). */
 export default function HeroCar({ image }: HeroCarProps) {
   return (
-    <figure className={styles.stage}>
-      <span className={styles.floor} aria-hidden="true" />
+    <figure className={styles.vehicle} data-layer="vehicle">
       <Image
         className={styles.car}
         src={image.src}
         alt={image.alt}
         width={image.width}
         height={image.height}
-        sizes="(max-width: 767px) 100vw, 86vw"
+        sizes="(max-width: 767px) 100vw, 60vw"
         loading="eager"
         fetchPriority="high"
         preload

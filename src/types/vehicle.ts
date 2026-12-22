@@ -7,6 +7,8 @@ export interface VehicleImage {
   height: number;
   alt: string;
   isPlaceholder: boolean;
+  /** Fraction of the image height (0–1) where the tyres meet the floor; aligns the car to the platform. */
+  groundLine?: number;
 }
 
 export interface VehicleColor {

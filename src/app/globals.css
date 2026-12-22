@@ -30,6 +30,14 @@
   --nav-height: clamp(4rem, 7vh, 5.5rem);
   --max-width: 1680px;
 
+  /* Showroom stacking order (back to front) */
+  --z-architecture: 1;
+  --z-wall-title: 2;
+  --z-platform: 3;
+  --z-vehicle: 4;
+  --z-floor-fx: 5;
+  --z-foreground: 6;
+
   /* Motion */
   --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
 

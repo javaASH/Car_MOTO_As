@@ -1,5 +1,8 @@
+import type { CSSProperties } from "react";
 import type { Vehicle } from "@/types/vehicle";
 import CollectionCounter from "@/components/CollectionCounter/CollectionCounter";
+import WallTitle from "@/components/WallTitle/WallTitle";
+import ExhibitionPlatform from "@/components/ExhibitionPlatform/ExhibitionPlatform";
 import HeroCar from "@/components/HeroCar/HeroCar";
 import VehicleMetadata from "@/components/VehicleMetadata/VehicleMetadata";
 import ScrollIndicator from "@/components/ScrollIndicator/ScrollIndicator";
@@ -12,7 +15,17 @@ interface HeroSectionProps {
   total: number;
 }
 
+const DEFAULT_GROUND_LINE = 0.9;
+
 export default function HeroSection({ vehicle, position, total }: HeroSectionProps) {
+  const { heroImage } = vehicle;
+
+  // Feeds the showroom coordinate system (see .showroom in the CSS module).
+  const showroomStyle = {
+    "--img-ratio": heroImage.height / heroImage.width,
+    "--ground": heroImage.groundLine ?? DEFAULT_GROUND_LINE,
+  } as CSSProperties;
+
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
       <div className={styles.lighting} aria-hidden="true" />
@@ -30,8 +43,11 @@ export default function HeroSection({ vehicle, position, total }: HeroSectionPro
           <p className={styles.lede}>Discover the art of automotive engineering.</p>
         </div>
 
-        <div className={styles.carRow}>
-          <HeroCar image={vehicle.heroImage} />
+        <div className={styles.showroom} style={showroomStyle} data-showroom={vehicle.id}>
+          <div className={styles.architecture} aria-hidden="true" data-layer="architecture" />
+          <WallTitle vehicle={vehicle} />
+          <ExhibitionPlatform />
+          <HeroCar image={heroImage} />
         </div>
 
         <div className={styles.bottomRow}>

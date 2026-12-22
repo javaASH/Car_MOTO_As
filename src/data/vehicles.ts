@@ -6,6 +6,7 @@ const placeholderRender = (label: string): VehicleImage => ({
   height: 600,
   alt: `Placeholder silhouette of a dark sports coupé standing in for the ${label}, shown in side profile`,
   isPlaceholder: true,
+  groundLine: 532 / 600,
 });
 
 

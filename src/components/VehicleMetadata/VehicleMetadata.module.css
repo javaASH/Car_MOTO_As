@@ -42,3 +42,9 @@
   height: 1px;
   background: currentColor;
 }
+
+@media (max-width: 400px) {
+  .tagline::before {
+    display: none;
+  }
+}
