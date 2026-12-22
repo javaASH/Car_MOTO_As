@@ -1,0 +1,76 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding-inline: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  transition: color 0.4s var(--ease-cinematic);
+}
+
+.toggle:hover,
+.toggle[data-enabled="true"] {
+  color: var(--fg);
+}
+
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.bars span {
+  width: 2px;
+  height: 3px;
+  background: currentColor;
+  transition: height 0.4s var(--ease-cinematic);
+}
+
+.toggle[data-enabled="true"] .bars span {
+  background: var(--accent);
+  animation: level 1.1s ease-in-out infinite alternate;
+}
+
+.toggle[data-enabled="true"] .bars span:nth-child(2) {
+  animation-delay: -0.4s;
+}
+
+.toggle[data-enabled="true"] .bars span:nth-child(3) {
+  animation-delay: -0.7s;
+}
+
+.toggle[data-enabled="true"] .bars span:nth-child(4) {
+  animation-delay: -0.2s;
+}
+
+@keyframes level {
+  from {
+    height: 3px;
+  }
+  to {
+    height: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle[data-enabled="true"] .bars span {
+    animation: none;
+    height: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

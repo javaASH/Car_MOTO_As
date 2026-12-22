@@ -1,0 +1,167 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Restrained studio lighting: a top key light, a floor wash and an edge vignette. */
+.lighting {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 0%, rgba(184, 189, 195, 0.09), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 78%, rgba(34, 38, 42, 0.9), transparent 75%),
+    linear-gradient(to bottom, var(--color-obsidian) 0%, var(--color-carbon) 70%, var(--color-obsidian) 100%);
+}
+
+.lighting::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 85% 80% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
+}
+
+.inner {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: clamp(1rem, 2.5vh, 2rem);
+  width: 100%;
+  max-width: var(--max-width);
+  height: 100svh;
+  min-height: 640px;
+  margin-inline: auto;
+  padding: calc(var(--nav-height) + clamp(1.25rem, 4vh, 3rem)) var(--gutter)
+    clamp(1.5rem, 4vh, 3rem);
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 300;
+  font-size: clamp(2.75rem, 5.6vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.lede {
+  max-width: 17rem;
+  padding-bottom: 0.4em;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  text-align: right;
+}
+
+.carRow {
+  position: relative;
+  min-height: 0;
+  display: grid;
+}
+
+.bottomRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-top: clamp(1rem, 2.5vh, 1.5rem);
+  border-top: 1px solid var(--line);
+}
+
+/* Tablet: headline breaks to two lines, supporting text below. */
+@media (max-width: 1023px) {
+  .intro {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .headline {
+    font-size: clamp(3rem, 10vw, 6rem);
+    white-space: normal;
+  }
+
+  .headline span {
+    display: block;
+  }
+
+  .lede {
+    text-align: left;
+    padding-bottom: 0;
+  }
+
+  .carRow {
+    margin-inline: calc(var(--gutter) * -1);
+  }
+}
+
+/* Mobile: content flows naturally; the vehicle bleeds to the viewport edges. */
+@media (max-width: 767px) {
+  .inner {
+    height: auto;
+    min-height: 100svh;
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  .headline {
+    font-size: clamp(2.5rem, 12.5vw, 4rem);
+  }
+
+  /* Bleed past the viewport so the car body (not its transparent padding) fills the width. */
+  .carRow {
+    margin-inline: calc(var(--gutter) * -1 - 3vw);
+  }
+
+  .bottomRow {
+    align-items: flex-end;
+  }
+}
+
+/* Short landscape viewports (small laptops, phones on their side). */
+@media (max-height: 700px) and (min-width: 768px) {
+  .inner {
+    min-height: 560px;
+    gap: 0.75rem;
+  }
+
+  .headline {
+    font-size: clamp(2.5rem, 4.6vw, 5rem);
+  }
+}

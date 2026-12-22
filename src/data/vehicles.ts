@@ -1,0 +1,76 @@
+import type { Vehicle, VehicleImage } from "@/types/vehicle";
+
+const placeholderRender = (label: string): VehicleImage => ({
+  src: "/vehicles/placeholder-coupe.svg",
+  width: 1600,
+  height: 600,
+  alt: `Placeholder silhouette of a dark sports coupé standing in for the ${label}, shown in side profile`,
+  isPlaceholder: true,
+});
+
+
+export const vehicles: readonly Vehicle[] = [
+  {
+    id: "porsche-911-gt3",
+    brand: "Porsche",
+    model: "911 GT3",
+    category: "Track-focused sports car",
+    tagline: "The art of performance",
+    heroImage: placeholderRender("Porsche 911 GT3"),
+    engine: "4.0L naturally aspirated flat-six",
+    horsepower: 510,
+    torque: 470,
+    acceleration: 3.4,
+    transmission: "7-speed PDK",
+    availableColors: [
+      { id: "black", name: "Black", hex: "#0B0C0D" },
+      { id: "gt-silver", name: "GT Silver Metallic", hex: "#A7ABAF" },
+      { id: "shark-blue", name: "Shark Blue", hex: "#1F5FA8" },
+    ],
+    specStatus: "unverified",
+  },
+  {
+    id: "bmw-m4-competition",
+    brand: "BMW",
+    model: "M4 Competition",
+    category: "High-performance coupé",
+    tagline: "Precision, uncompromised",
+    heroImage: placeholderRender("BMW M4 Competition"),
+    engine: "3.0L twin-turbocharged inline-six",
+    horsepower: 530,
+    torque: 650,
+    acceleration: 3.9,
+    transmission: "8-speed M Steptronic",
+    availableColors: [
+      { id: "black-sapphire", name: "Black Sapphire Metallic", hex: "#101215" },
+      { id: "isle-of-man-green", name: "Isle of Man Green", hex: "#1E4D3B" },
+      { id: "brooklyn-grey", name: "Brooklyn Grey", hex: "#8C9093" },
+    ],
+    specStatus: "unverified",
+  },
+  {
+    id: "mercedes-amg-gt",
+    brand: "Mercedes-AMG",
+    model: "GT",
+    category: "Grand touring sports car",
+    tagline: "Power in its purest form",
+    heroImage: placeholderRender("Mercedes-AMG GT"),
+    engine: "4.0L twin-turbocharged V8",
+    horsepower: 585,
+    torque: 800,
+    acceleration: 3.2,
+    transmission: "9-speed AMG Speedshift MCT",
+    availableColors: [
+      { id: "obsidian-black", name: "Obsidian Black", hex: "#0A0B0D" },
+      { id: "high-tech-silver", name: "High-Tech Silver", hex: "#B3B6B9" },
+      { id: "jupiter-red", name: "Jupiter Red", hex: "#8E1B1B" },
+    ],
+    specStatus: "unverified",
+  },
+];
+
+export const featuredVehicleIndex = 0;
+
+export function getVehicleById(id: string): Vehicle | undefined {
+  return vehicles.find((vehicle) => vehicle.id === id);
+}

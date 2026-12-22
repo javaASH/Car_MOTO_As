@@ -1,0 +1,43 @@
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.figures {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  color: var(--fg-muted);
+}
+
+.current {
+  color: var(--fg);
+}
+
+.separator {
+  margin-inline: 0.6em;
+  color: var(--accent);
+}
+
+.track {
+  display: flex;
+  gap: 4px;
+}
+
+.track span {
+  width: 18px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.track span[data-active="true"] {
+  width: 36px;
+  background: var(--fg);
+}
+
+@media (max-width: 480px) {
+  .track {
+    display: none;
+  }
+}
