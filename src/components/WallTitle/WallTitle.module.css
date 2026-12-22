@@ -2,8 +2,8 @@
   position: absolute;
   z-index: var(--z-wall-title);
   left: 50%;
-  /* Baseline sits just below the roofline so the car overlaps the lower letters. */
-  bottom: calc(100cqh - var(--ground-y) + var(--img-h) * 0.36);
+  /* Baseline sits just below the roofline so the car overlaps only the lower letters. */
+  bottom: calc(100cqh - var(--ground-y) + var(--img-h) * 0.45);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -31,7 +31,12 @@
   font-stretch: 118%;
   font-weight: 600;
   /* Scales with the model name's length so any vehicle fits the wall. */
-  font-size: min(calc(92cqw / (var(--chars) * 0.74)), 32cqh);
+  /* Also capped by the wall space left above the car. */
+  font-size: min(
+    calc(92cqw / (var(--chars) * 0.74)),
+    32cqh,
+    calc((var(--ground-y) - var(--img-h) * 0.45) * 0.85)
+  );
   line-height: 0.78;
   letter-spacing: -0.01em;
   text-transform: uppercase;

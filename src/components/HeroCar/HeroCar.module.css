@@ -15,8 +15,8 @@
 
 .placeholderNote {
   position: absolute;
-  top: calc(100% + 1.25rem);
-  right: 6%;
+  top: calc(100% + 0.25rem);
+  right: 8%;
   padding: 0.3rem 0.55rem;
   border: 1px dashed rgba(197, 164, 109, 0.5);
   font-family: var(--font-mono);

@@ -108,10 +108,10 @@
   position: relative;
   min-height: 0;
   container-type: size;
-  --img-w: min(68cqw, 160cqh);
+  --img-w: min(76cqw, 205cqh);
   --img-h: calc(var(--img-w) * var(--img-ratio));
   --car-x: 47cqw;
-  --ground-y: 76cqh;
+  --ground-y: 80cqh;
 }
 
 /* Layer 2 — architectural lighting: light cone onto the plinth, wall/floor junction, floor plane. */
@@ -186,7 +186,8 @@
 
   .showroom {
     margin-inline: calc(var(--gutter) * -1);
-    --img-w: min(84cqw, 150cqh);
+    --img-w: min(88cqw, 195cqh);
+    --ground-y: 78cqh;
     --car-x: 48cqw;
   }
 }
