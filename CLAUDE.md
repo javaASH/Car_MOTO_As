@@ -17,7 +17,7 @@ Z-layer tokens: `--z-architecture 1, --z-wall-title 2, --z-platform 3, --z-vehic
 
 ## Structure
 - `src/types/vehicle.ts` — `Vehicle`, `VehicleImage` (has optional `groundLine` = tyre contact as fraction of image height), `DataStatus`.
-- `src/data/vehicles.ts` — 3 vehicles (Porsche 911 GT3 RS, BMW M4 Competition, Mercedes-Benz AMG GT Black Series); specs `specStatus: "unverified"`; 2D placeholder image per vehicle; `model3DPath` set for Porsche + Mercedes (BMW pending). `featuredVehicleIndex = 0`.
+- `src/data/vehicles.ts` — 3 vehicles (Porsche 911 GT3 RS, BMW M4 Competition, Mercedes-Benz AMG GT Black Series); specs `specStatus: "unverified"`; 2D placeholder image per vehicle (now an invisible proxy on desktop); `model3DPath` set for all three. `featuredVehicleIndex = 0`.
 - `src/data/vehicleModels.ts` + `src/types/vehicleModel.ts` — per-vehicle 3D config: wheels selector, component map (real node/material names from the model audit), neutral descriptions, focus angles, limitations.
 - `src/data/navigation.ts` — nav items (hash anchors, sections not built yet), brand name.
 - `src/app/page.tsx` — Navbar + HeroSection(vehicles) + VehicleSequence(vehicles).
@@ -36,14 +36,15 @@ Z-layer tokens: `--z-architecture 1, --z-wall-title 2, --z-platform 3, --z-vehic
   - In-place inspection: `showroomStore.ts` (enter/focus/exit; locks scroll + `html[data-inspecting]` fades editorial UI). Click real mesh → `prepared.componentOf` → focus; `Camera/framing.ts` computes poses; `Inspection/InspectionLighting` (spotlight + studio dim, **materials never modified**); `Inspection/InspectionPanel` UI. Esc = back/exit.
   - `Models/prepareVehicle.ts` (grounding, wheel pivots, components), `Models/VehicleModel.tsx` (useGLTF meshopt, no Draco/CDN).
   - Mobile / reduced motion / no WebGL: 2D images + full-screen overlay `VehicleInspector` (opened via InspectorProvider).
-- Models: originals in `assets-source/models/<id>/` (gitignored, never edited, NOTES.md each); production GLBs in `public/models/<id>/model.glb`; tool `assets-source/tools/prepare-model.mjs`.
+- Models: originals in `assets-source/models/<id>/` (gitignored, never edited, NOTES.md each); production GLBs in `public/models/<id>/model.glb` (only these belong in `public/`); tools `assets-source/tools/prepare-model.mjs` (+ `bmw-2024-prep.mjs`).
 - Later scenes/meta/counter are hidden via CSS until GSAP shows them; in fallback they're `display:none` and VehicleSequence shows them. CSS entrance animations (`.entrance`) only on vehicle 1; WallTitle uses `backwards` fill so GSAP can control opacity.
 
 ## Status
-- Phase 1, 1.1, Phase 2 done. Phase 3 (3D showroom + inspection) implemented for Porsche + Mercedes; **BMW blocked until Blender is installed** (FBX → GLB).
+- Phase 1, 1.1, Phase 2, Phase 3 done: all three vehicles are real 3D in the scroll showroom with in-place component inspection.
+- Models: Porsche GT3 RS 8.6 MB, BMW M4 (2024 GLB; variants pruned + materials restored by `assets-source/tools/bmw-2024-prep.mjs`) 6.1 MB, Mercedes Black Series 6.6 MB. Unused candidates kept in `assets-source/` (Porsche 2022, BMW 2025 FBX, old BMW FBX).
 - Placeholder car: `public/vehicles/placeholder-coupe.svg` (1600×600, groundLine 532/600). Final asset needed: transparent WebP 3200×1400, side/low ¾ view, at `public/vehicles/<id>/hero.webp`; then set `isPlaceholder: false` and its `groundLine`.
 - Pushed to `origin/main` (https://github.com/javaASH/Car_MOTO_As.git); `main` tracks `origin/main`. First commit `a838133` contains the user's real email (already public).
-- Future phases: Phase 4 component animations (doors/bonnet not separate in current models), configurator, Phase 6 engine audio.
+- Future phases: Phase 4 component animations (only the BMW has separate doors/bonnet/boot lid; Porsche/Mercedes don't), configurator, Phase 6 engine audio.
 
 ## Rules
 - Git author: Ashish Kumar, email `344100606+javaASH@users.noreply.github.com` (set in local git config). **Never** add Co-Authored-By. Commit/push only when asked.
