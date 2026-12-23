@@ -90,3 +90,20 @@
     display: none;
   }
 }
+
+/* 3D showroom: once a vehicle's model is in, its 2D render becomes an invisible proxy the
+   timeline keeps animating. The figure itself stays (GSAP owns its transform and visibility). */
+.scene[data-model-ready] :global([data-layer="vehicle"]) > * {
+  /* animation: none — the first vehicle's entrance animation would otherwise hold opacity at 1. */
+  animation: none;
+  visibility: hidden;
+}
+
+/* During inspection the flat stage (wall title, platform, light cone) fades for the 3D floor. */
+.stage {
+  transition: opacity 0.6s var(--ease-cinematic);
+}
+
+:global(html[data-inspecting]) .stage {
+  opacity: 0;
+}

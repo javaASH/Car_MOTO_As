@@ -1,10 +1,11 @@
 import type { Vehicle } from "@/types/vehicle";
+import InspectButton from "@/components/Vehicle3D/InspectButton";
 import styles from "./VehicleMetadata.module.css";
 
 interface VehicleMetadataProps {
   vehicle: Pick<
     Vehicle,
-    "brand" | "model" | "tagline" | "engine" | "horsepower" | "torque" | "acceleration" | "specStatus"
+    "id" | "brand" | "model" | "model3DPath" | "tagline" | "engine" | "horsepower" | "torque" | "acceleration" | "specStatus"
   >;
 }
 
@@ -39,6 +40,12 @@ export default function VehicleMetadata({ vehicle }: VehicleMetadataProps) {
           <p className={styles.note}>Indicative figures</p>
         )}
       </div>
+
+      {vehicle.model3DPath && (
+        <div className={styles.inspect}>
+          <InspectButton vehicleId={vehicle.id} label={`${vehicle.brand} ${vehicle.model}`} />
+        </div>
+      )}
     </div>
   );
 }

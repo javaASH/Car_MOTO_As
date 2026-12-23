@@ -1,0 +1,92 @@
+"use client";
+
+import { Suspense, useCallback, useMemo, useState } from "react";
+import { Canvas } from "@react-three/fiber";
+import { AdaptiveDpr } from "@react-three/drei";
+import { ACESFilmicToneMapping, Vector3 } from "three";
+import type { VehicleComponentKey, VehicleModelConfig } from "@/types/vehicleModel";
+import VehicleModel from "../Models/VehicleModel";
+import type { PreparedVehicle } from "../Models/prepareVehicle";
+import StudioLighting from "../Lighting/StudioLighting";
+import ShowroomFloor, { PLINTH_HEIGHT } from "./ShowroomFloor";
+import CameraRig, { type ViewMode } from "../Camera/CameraRig";
+
+interface VehicleCanvasProps {
+  url: string;
+  config: VehicleModelConfig;
+  mode: ViewMode;
+  resetToken: number;
+  focus: VehicleComponentKey | null;
+  onFocus: (key: VehicleComponentKey) => void;
+  onPrepared: (vehicle: PreparedVehicle) => void;
+  reducedMotion: boolean;
+  lowPower: boolean;
+}
+
+/** One scene for every vehicle: the vehicle-specific parts come from `config`. */
+export default function VehicleCanvas({ url, config, mode, resetToken, focus, onFocus, onPrepared, reducedMotion, lowPower }: VehicleCanvasProps) {
+  // Tagged with its URL so a vehicle switch never frames the new car with the old car's bounds.
+  const [ready, setReady] = useState<{ url: string; vehicle: PreparedVehicle } | null>(null);
+  const vehicle = ready?.url === url ? ready.vehicle : null;
+
+  const handleReady = useCallback(
+    (prepared: PreparedVehicle) => {
+      setReady({ url, vehicle: prepared });
+      onPrepared(prepared);
+    },
+    [url, onPrepared],
+  );
+
+  const worldBox = useMemo(
+    () => (vehicle ? vehicle.box.clone().translate(new Vector3(0, PLINTH_HEIGHT, 0)) : null),
+    [vehicle],
+  );
+  const focusAnchors = useMemo(() => {
+    const component = focus && vehicle?.components.find((c) => c.key === focus);
+    return component
+      ? { anchors: component.anchors.map((a) => a.clone().translate(new Vector3(0, PLINTH_HEIGHT, 0))), config: component.focus }
+      : null;
+  }, [focus, vehicle]);
+  const size = vehicle?.box.getSize(new Vector3()) ?? new Vector3(2, 1.3, 4.6);
+
+  return (
+    <Canvas
+      shadows={lowPower ? false : "percentage"}
+      dpr={lowPower ? [1, 1.5] : [1, 2]}
+      gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 0.95, powerPreference: "high-performance" }}
+      camera={{ fov: 32, near: 0.1, far: 100, position: [6, 2, 8] }}
+    >
+      <color attach="background" args={["#090a0b"]} />
+      <fog attach="fog" args={["#090a0b", 14, 30]} />
+      <StudioLighting shadows={!lowPower} />
+
+      <Suspense fallback={null}>
+        <VehicleModel
+          key={url}
+          url={url}
+          config={config}
+          lowPower={lowPower}
+          baseY={PLINTH_HEIGHT}
+          onReady={handleReady}
+          onPick={(key) => {
+            if (mode === "inspect" && key) onFocus(key);
+          }}
+        />
+        {vehicle && <ShowroomFloor width={size.x} length={size.z} shadowResolution={lowPower ? 512 : 1024} />}
+      </Suspense>
+
+      <CameraRig
+        box={worldBox ?? null}
+        mode={mode}
+        resetToken={resetToken}
+        focus={focusAnchors}
+        azimuth={config.camera.azimuth}
+        polar={config.camera.polar}
+        reducedMotion={reducedMotion}
+      />
+      <AdaptiveDpr pixelated={false} />
+    </Canvas>
+  );
+}
+
+export type { ViewMode };

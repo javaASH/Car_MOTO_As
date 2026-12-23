@@ -1,0 +1,21 @@
+/* Above the 2D stage (wall title, platform), below the foreground text rows. */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-vehicle);
+}
+
+:global(html[data-inspecting]) .layer canvas {
+  cursor: grab;
+}
+
+:global(html[data-inspecting]) .layer canvas:active {
+  cursor: grabbing;
+}
+
+/* Touch screens: let the page scroll through the canvas until inspection starts. */
+@media (pointer: coarse) {
+  :global(html:not([data-inspecting])) .layer {
+    pointer-events: none;
+  }
+}

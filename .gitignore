@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# original 3D model packages (large; production GLBs live in public/models)
+/assets-source/

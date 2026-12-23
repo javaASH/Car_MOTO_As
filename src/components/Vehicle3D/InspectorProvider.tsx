@@ -1,0 +1,53 @@
+"use client";
+
+import { createContext, use, useCallback, useMemo, useState, useTransition, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import type { Vehicle } from "@/types/vehicle";
+import { showroom } from "./showroomStore";
+
+// Three.js and the models load only when a visitor opens the 3D view (or shows intent to).
+const loadInspector = () => import("./VehicleInspector");
+const VehicleInspector = dynamic(loadInspector, { ssr: false });
+
+interface InspectorContextValue {
+  open: (vehicleId: string) => void;
+  preload: () => void;
+  pending: boolean;
+}
+
+const InspectorContext = createContext<InspectorContextValue | null>(null);
+
+export function useInspector() {
+  const value = use(InspectorContext);
+  if (!value) throw new Error("useInspector must be used inside <InspectorProvider>");
+  return value;
+}
+
+interface InspectorProviderProps {
+  vehicles: readonly Vehicle[];
+  children: ReactNode;
+}
+
+export default function InspectorProvider({ vehicles, children }: InspectorProviderProps) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  // Desktop: inspect in place inside the homepage showroom. Elsewhere: the full-screen viewer.
+  const open = useCallback((vehicleId: string) => {
+    if (showroom.get().mounted) {
+      showroom.enter(vehicleId);
+      return;
+    }
+    startTransition(() => setOpenId(vehicleId));
+  }, []);
+  const preload = useCallback(() => void loadInspector(), []);
+  const close = useCallback(() => setOpenId(null), []);
+  const value = useMemo(() => ({ open, preload, pending }), [open, preload, pending]);
+
+  return (
+    <InspectorContext value={value}>
+      {children}
+      {openId && <VehicleInspector vehicles={vehicles} initialId={openId} onClose={close} />}
+    </InspectorContext>
+  );
+}

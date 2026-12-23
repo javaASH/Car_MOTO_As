@@ -176,3 +176,17 @@
     font-size: clamp(2rem, 3.4vw, 3.5rem);
   }
 }
+
+/* In-place 3D inspection: the editorial layer steps back so the car and inspection panel lead. */
+.topRow,
+.intro,
+.bottomRow {
+  transition: opacity 0.6s var(--ease-cinematic), visibility 0.6s;
+}
+
+:global(html[data-inspecting]) .topRow,
+:global(html[data-inspecting]) .intro,
+:global(html[data-inspecting]) .bottomRow {
+  opacity: 0;
+  visibility: hidden;
+}

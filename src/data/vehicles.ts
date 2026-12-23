@@ -20,16 +20,17 @@ const placeholderRender = (label: string): VehicleImage => ({
 
 export const vehicles: readonly Vehicle[] = [
   {
-    id: "porsche-911-gt3",
+    id: "porsche-911-gt3-rs",
     brand: "Porsche",
-    model: "911 GT3",
+    model: "911 GT3 RS",
     category: "Track-focused sports car",
     tagline: "The art of performance",
-    heroImage: placeholderRender("Porsche 911 GT3"),
+    heroImage: placeholderRender("Porsche 911 GT3 RS"),
+    model3DPath: "/models/porsche-911-gt3-rs/model.glb",
     engine: "4.0L naturally aspirated flat-six",
-    horsepower: 510,
-    torque: 470,
-    acceleration: 3.4,
+    horsepower: 525,
+    torque: 465,
+    acceleration: 3.2,
     transmission: "7-speed PDK",
     availableColors: [
       { id: "black", name: "Black", hex: "#0B0C0D" },
@@ -64,6 +65,7 @@ export const vehicles: readonly Vehicle[] = [
     category: "Track-focused supercar",
     tagline: "Power in its purest form",
     heroImage: placeholderRender("Mercedes-Benz AMG GT Black Series"),
+    model3DPath: "/models/mercedes-benz-amg-gt-black-series/model.glb",
     engine: "4.0L twin-turbocharged flat-plane V8",
     horsepower: 730,
     torque: 800,
