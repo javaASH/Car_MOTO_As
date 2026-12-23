@@ -46,6 +46,7 @@ export const vehicles: readonly Vehicle[] = [
     category: "High-performance coupé",
     tagline: "Precision, uncompromised",
     heroImage: placeholderRender("BMW M4 Competition"),
+    model3DPath: "/models/bmw-m4-competition/model.glb",
     engine: "3.0L twin-turbocharged inline-six",
     horsepower: 530,
     torque: 650,

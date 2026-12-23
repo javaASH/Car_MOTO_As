@@ -5,6 +5,9 @@ import type { VehicleModelConfig } from "@/types/vehicleModel";
  * audit of each model — see assets-source/models/<id>/NOTES.md. Descriptions are neutral:
  * no component specifications are claimed.
  */
+/** A part and its three copies at the other corners (export naming: name, name.001 … name.003). */
+const corners = (name: string) => [name, `${name}.001`, `${name}.002`, `${name}.003`];
+
 export const vehicleModels: Readonly<Record<string, VehicleModelConfig>> = {
   "porsche-911-gt3-rs": {
     rotationY: 0,
@@ -43,9 +46,62 @@ export const vehicleModels: Readonly<Record<string, VehicleModelConfig>> = {
   "bmw-m4-competition": {
     rotationY: 0,
     scale: 1,
-    wheels: { nodes: ["3DWheel Front L", "3DWheel Front R", "3DWheel Rear L", "3DWheel Rear R"] },
-    components: {},
+    // Rolling parts only; calipers and the axle-wide hub meshes stay fixed.
+    wheels: { nodes: [...corners("M4_2024_wheels_m_black"), ...corners("M4_2024_tire_pzero"), ...corners("M4_2024_brakedisc_R_carbon")] },
+    components: {
+      paint: { label: "Bodywork", description: "Exterior body panels.", materials: ["M4_2024_paint"] },
+      windows: {
+        label: "Glass",
+        description: "Windscreen, door and side glass.",
+        nodes: ["M4_2024_windshield", "M4_2024_doorglass_FL", "M4_2024_doorglass_FR", "M4_2024_sideglass_L", "M4_2024_sideglass_R", "M4_2024_backlight"],
+      },
+      doors: {
+        label: "Doors",
+        description: "Driver and passenger doors.",
+        nodes: ["M4_2024_door_FL", "M4_2024_door_FR", "M4_2024_doorpanel_FL", "M4_2024_doorpanel_FR"],
+        focus: { elevation: 12, distance: 3.6 },
+      },
+      bonnet: { label: "Bonnet", description: "Front bonnet.", nodes: ["M4_2024_hood"], focus: { azimuth: 20, elevation: 35, distance: 3.4 } },
+      spoiler: { label: "Boot lid", description: "Boot lid with integrated rear spoiler.", nodes: ["M4_2024_trunk"], focus: { azimuth: 160, elevation: 30, distance: 3.2 } },
+      interior: {
+        label: "Interior",
+        description: "Cockpit and driver's environment.",
+        nodes: ["M4_2024_seat_FL", "M4_2024_seat_FR", "M4_2024_seats_R", "M4_2024_dash", "M4_2024_steer_comp", "M4_2024_console"],
+        focus: { azimuth: 80, elevation: 20, distance: 3.4 },
+      },
+      grille: { label: "Kidney grille", description: "Front grille.", nodes: ["M4_2024_grille_F_competi"], focus: { azimuth: 10, elevation: 10, distance: 2.6 } },
+      headlights: {
+        label: "Headlights",
+        description: "Front lighting assembly.",
+        nodes: ["M4_2024_headlight_L", "M4_2024_headlight_R", "M4_2024_headlightglass_L", "M4_2024_headlightglass_R", "M4_2024_LED_L_white", "M4_2024_LED_R_white"],
+        focus: { azimuth: 25, elevation: 12 },
+      },
+      rearLights: {
+        label: "Rear lights",
+        description: "Rear light clusters.",
+        nodes: ["M4_2024_taillight_L", "M4_2024_taillight_R", "M4_2024_taillightglass_L", "M4_2024_taillightglass_R", "M4_2024_tailgatelight_L", "M4_2024_tailgatelight_R", "M4_2024_tailgatelightglass_L", "M4_2024_tailgatelightglass_R"],
+        focus: { azimuth: 150, elevation: 12 },
+      },
+      mirrors: { label: "Mirrors", description: "Exterior mirror.", nodes: ["M4_2024_mirror_L", "M4_2024_mirror_R"] },
+      exhaust: { label: "Exhaust", description: "Quad exhaust outlets.", nodes: ["M4_2024_exhaust_double_straight"], focus: { azimuth: 175, elevation: 8, distance: 2.6 } },
+      wheels: {
+        label: "Wheels",
+        description: "Wheel and tyre.",
+        nodes: [...corners("M4_2024_wheels_m_black"), ...corners("M4_2024_tire_pzero")],
+        focus: { distance: 3.2 },
+      },
+      brakes: {
+        label: "Brakes",
+        description: "Brake caliper and disc.",
+        nodes: [...corners("M4_2024_caliper_FL_yellow"), ...corners("M4_2024_brakedisc_R_carbon")],
+        focus: { distance: 2.6 },
+      },
+    },
     camera: { azimuth: 38, polar: 76 },
+    limitations: [
+      "Option variants (tyres, discs, calipers, lights, roof) were reduced to one set during preparation.",
+      "Engine sits under the closed bonnet, so it is not offered for inspection until the bonnet can open (Phase 4).",
+    ],
   },
   "mercedes-benz-amg-gt-black-series": {
     rotationY: 0,

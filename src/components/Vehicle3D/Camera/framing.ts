@@ -46,9 +46,13 @@ export function componentPose(anchorWorld: Box3, carCentreWorld: Vector3, carMat
   if (focus.azimuth !== undefined) {
     dir = carDirection(focus.azimuth, focus.elevation ?? 15, carMatrix);
   } else {
-    const out = target.clone().sub(carCentreWorld).setY(0);
-    if (out.lengthSq() < 0.01) out.set(0, 0, 1).transformDirection(carMatrix);
-    out.normalize();
+    // Outward from the car centre, biased to the side (car-local z damped): corner parts such as
+    // wheels and brakes are read from the side, not along the car's length.
+    const inverse = carMatrix.clone().invert();
+    const local = target.clone().applyMatrix4(inverse).sub(carCentreWorld.clone().applyMatrix4(inverse)).setY(0);
+    local.z *= 0.35;
+    const out = local.lengthSq() < 0.0001 ? new Vector3(0, 0, 1) : local;
+    out.transformDirection(carMatrix).setY(0).normalize();
     const e = deg(focus.elevation ?? 15);
     dir = out.multiplyScalar(Math.cos(e)).setY(Math.sin(e)).normalize();
   }
