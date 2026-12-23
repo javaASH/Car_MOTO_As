@@ -17,7 +17,7 @@ Z-layer tokens: `--z-architecture 1, --z-wall-title 2, --z-platform 3, --z-vehic
 
 ## Structure
 - `src/types/vehicle.ts` — `Vehicle`, `VehicleImage` (has optional `groundLine` = tyre contact as fraction of image height), `DataStatus`.
-- `src/data/vehicles.ts` — 3 vehicles (Porsche 911 GT3, BMW M4 Competition, Mercedes-AMG GT); specs `specStatus: "unverified"`; all use placeholder image. `featuredVehicleIndex = 0`.
+- `src/data/vehicles.ts` — 3 vehicles (Porsche 911 GT3, BMW M4 Competition, Mercedes-Benz AMG GT Black Series); specs `specStatus: "unverified"`; all use placeholder image. `featuredVehicleIndex = 0`.
 - `src/data/navigation.ts` — nav items (hash anchors, sections not built yet), brand name.
 - `src/app/page.tsx` — Navbar + HeroSection(vehicles) + VehicleSequence(vehicles).
 - Components (`src/components/<Name>/<Name>.tsx + .module.css`):

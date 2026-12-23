@@ -57,6 +57,13 @@ export function useShowroomAnimation(rootRef: RefObject<HTMLElement | null>) {
       const exitX = (car: HTMLElement) => viewportWidth() - restLeft(car) + 24;
       const entryX = (car: HTMLElement) => -(restLeft(car) + car.offsetWidth) - 24;
 
+      // Wheels roll without slipping: rotation (deg) = distance / circumference × 360.
+      const wheels = cars.map((c) => all(c as HTMLElement, "[data-wheel]"));
+      const spin = (i: number, dx: number) => {
+        const d = wheels[i][0]?.offsetWidth;
+        return d ? (dx / (Math.PI * d)) * 360 : 0;
+      };
+
       const unit = compact ? SCROLL_PER_UNIT.compact : SCROLL_PER_UNIT.desktop;
 
       const tl = gsap.timeline({
@@ -80,6 +87,7 @@ export function useShowroomAnimation(rootRef: RefObject<HTMLElement | null>) {
         if (metas[i]) tl.set(metas[i], { autoAlpha: first ? 1 : 0, y: first ? 0 : 14 }, 0);
         if (counters[i]) tl.set(counters[i], { autoAlpha: first ? 1 : 0, yPercent: first ? 0 : 100 }, 0);
         if (bars[i]) tl.set(bars[i], first ? ACTIVE_BAR : IDLE_BAR, 0);
+        if (wheels[i].length) tl.set(wheels[i], { rotation: 0 }, 0);
       });
 
       tl.addLabel("vehicle-0", 0);
@@ -95,6 +103,7 @@ export function useShowroomAnimation(rootRef: RefObject<HTMLElement | null>) {
 
         // Outgoing vehicle travels right and fades only at the very edge.
         tl.fromTo(outCar, { x: 0 }, { x: () => exitX(outCar), duration: 1.6, ease: "power2.in", ...out }, at(0));
+        if (wheels[i].length) tl.fromTo(wheels[i], { rotation: 0 }, { rotation: () => spin(i, exitX(outCar)), duration: 1.6, ease: "power2.in", ...out }, at(0));
         tl.fromTo(outCar, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.35, ...out }, at(1.25));
         tl.fromTo(titles[i], { autoAlpha: 1, xPercent: 0 }, { autoAlpha: 0, xPercent: 5, duration: 0.8, ease: "power1.in", ...out }, at(0.2));
         if (metas[i]) tl.fromTo(metas[i], { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -14, duration: 0.5, ...out }, at(0.1));
@@ -103,6 +112,7 @@ export function useShowroomAnimation(rootRef: RefObject<HTMLElement | null>) {
 
         // Incoming vehicle arrives from the left and settles on the plinth.
         tl.fromTo(inCar, { x: () => entryX(inCar) }, { x: 0, duration: 1.6, ease: "power2.out" }, at(0.9));
+        if (wheels[i + 1].length) tl.fromTo(wheels[i + 1], { rotation: () => spin(i + 1, entryX(inCar)) }, { rotation: 0, duration: 1.6, ease: "power2.out" }, at(0.9));
         tl.fromTo(inCar, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, at(0.9));
         if (counters[i + 1]) tl.fromTo(counters[i + 1], { autoAlpha: 0, yPercent: 100 }, { autoAlpha: 1, yPercent: 0, duration: 0.45 }, at(1.3));
         if (bars[i + 1]) tl.fromTo(bars[i + 1], IDLE_BAR, { ...ACTIVE_BAR, duration: 0.45, ...out }, at(1.2));

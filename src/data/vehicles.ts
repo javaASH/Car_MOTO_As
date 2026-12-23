@@ -7,6 +7,14 @@ const placeholderRender = (label: string): VehicleImage => ({
   alt: `Placeholder silhouette of a dark sports coupé standing in for the ${label}, shown in side profile`,
   isPlaceholder: true,
   groundLine: 532 / 600,
+  wheels: {
+    src: "/vehicles/placeholder-wheel.svg",
+    diameter: 184 / 1600,
+    centers: [
+      [430 / 1600, 440 / 600],
+      [1215 / 1600, 440 / 600],
+    ],
+  },
 });
 
 
@@ -50,17 +58,17 @@ export const vehicles: readonly Vehicle[] = [
     specStatus: "unverified",
   },
   {
-    id: "mercedes-amg-gt",
-    brand: "Mercedes-AMG",
-    model: "GT",
-    category: "Grand touring sports car",
+    id: "mercedes-benz-amg-gt-black-series",
+    brand: "Mercedes-Benz",
+    model: "AMG GT Black Series",
+    category: "Track-focused supercar",
     tagline: "Power in its purest form",
-    heroImage: placeholderRender("Mercedes-AMG GT"),
-    engine: "4.0L twin-turbocharged V8",
-    horsepower: 585,
+    heroImage: placeholderRender("Mercedes-Benz AMG GT Black Series"),
+    engine: "4.0L twin-turbocharged flat-plane V8",
+    horsepower: 730,
     torque: 800,
     acceleration: 3.2,
-    transmission: "9-speed AMG Speedshift MCT",
+    transmission: "7-speed AMG Speedshift DCT",
     availableColors: [
       { id: "obsidian-black", name: "Obsidian Black", hex: "#0A0B0D" },
       { id: "high-tech-silver", name: "High-Tech Silver", hex: "#B3B6B9" },

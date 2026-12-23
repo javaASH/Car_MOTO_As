@@ -7,9 +7,22 @@
   width: var(--img-w);
 }
 
+.body {
+  position: relative;
+}
+
 .car {
+  display: block;
   width: 100%;
   height: auto;
+}
+
+/* Wheel layer: spun by the showroom timeline in step with the car's travel. */
+.wheel {
+  position: absolute;
+  height: auto;
+  aspect-ratio: 1;
+  will-change: transform;
 }
 
 .entrance {

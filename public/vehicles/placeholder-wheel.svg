@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-92 -92 184 184" width="184" height="184" aria-hidden="true">
+  <defs>
+    <radialGradient id="wheelFace" cx="0.42" cy="0.38" r="0.7">
+      <stop offset="0" stop-color="#3d4248"/>
+      <stop offset="0.55" stop-color="#1c1f22"/>
+      <stop offset="1" stop-color="#0c0d0e"/>
+    </radialGradient>
+  </defs>
+  <g transform="scale(1.15)">
+      <circle r="80" fill="#060707"/>
+      <circle r="76" fill="none" stroke="#1b1d20" stroke-width="3"/>
+      <circle r="60" fill="#0e0f11"/>
+      <circle r="47" fill="#131416" stroke="#1f2225" stroke-width="2"/>
+      <path d="M 26 -36 A 44 44 0 0 1 44 -8 L 33 -6 A 33 33 0 0 0 19 -27 Z" fill="#C5A46D" opacity="0.8"/>
+      <g fill="url(#wheelFace)" stroke="#2c3035" stroke-width="1">
+        <rect x="-4" y="-58" width="8" height="46" rx="2"/>
+        <rect x="-4" y="-58" width="8" height="46" rx="2" transform="rotate(36)"/>
+        <rect x="-4" y="-58" width="8" height="46" rx="2" transform="rotate(72)"/>
+        <rect x="-4" y="-58" width="8" height="46" rx="2" transform="rotate(108)"/>
+        <rect x="-4" y="-58" width="8" height="46" rx="2" transform="rotate(144)"/>
+        <rect x="-4" y="-58" width="8" height="46" rx="2" transform="rotate(180)"/>
+        <rect x="-4" y="-58" width="8" height="46" rx="2" transform="rotate(216)"/>
+        <rect x="-4" y="-58" width="8" height="46" rx="2" transform="rotate(252)"/>
+        <rect x="-4" y="-58" width="8" height="46" rx="2" transform="rotate(288)"/>
+        <rect x="-4" y="-58" width="8" height="46" rx="2" transform="rotate(324)"/>
+      </g>
+      <circle r="60" fill="none" stroke="#3a3f45" stroke-width="2.5"/>
+      <circle r="15" fill="#1a1c1f" stroke="#3a3f45" stroke-width="1.5"/>
+      <circle r="6" fill="#0a0b0c"/>
+  </g>
+</svg>
