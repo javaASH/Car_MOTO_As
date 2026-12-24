@@ -1,12 +1,16 @@
 import { Box3, Group, Mesh, Object3D, PropertyBinding, Vector3, type Material } from "three";
-import type { ComponentFocus, MeshSelector, VehicleComponentKey, VehicleModelConfig } from "@/types/vehicleModel";
+import type { ComponentFocus, MeshSelector, ResolvedComponent, VehicleComponentKey, VehicleModelConfig } from "@/types/vehicleModel";
 
 export interface PreparedComponent {
   key: VehicleComponentKey;
   label: string;
   description?: string;
   focus?: ComponentFocus;
+  /** Every mesh its selector matched — used for bounds and framing (context). */
   meshes: Mesh[];
+  /** Meshes this component owns after priority resolution — the ones that select it when clicked. */
+  owned: Mesh[];
+  displayOrder: number;
   /** Bounds in the vehicle group's space (after grounding). */
   box: Box3;
   /** Separate instances of the component (each wheel, each headlight); the one nearest the camera is used. */
@@ -121,31 +125,49 @@ export function prepareVehicle(scene: Object3D, config: VehicleModelConfig): Pre
   scene.updateMatrixWorld(true);
 
   // Resolve components before the wheel pivots move meshes out of their original parent nodes.
-  const selected = Object.entries(config.components).flatMap(([key, entry]) =>
-    entry ? [{ key, entry, meshes: selectMeshes(scene, entry, missing) }] : [],
-  );
+  const selected = config.components.map((entry) => ({ entry, meshes: selectMeshes(scene, entry.select, missing) }));
+
+  // Mesh ownership: the highest priority wins; on a tie the later entry wins. Deterministic and
+  // independent of the carousel order.
+  const owner = new Map<Mesh, ResolvedComponent>();
+  for (const { entry, meshes } of selected) {
+    for (const mesh of meshes) {
+      const current = owner.get(mesh);
+      if (!current || entry.priority >= current.priority) owner.set(mesh, entry);
+    }
+  }
 
   const box = new Box3().setFromObject(scene, true);
   const wheels = buildWheelPivots(scene, wheelMeshes, box);
   scene.updateMatrixWorld(true);
 
+  // Offered components: not hidden, and owning at least one mesh (so a carousel entry can
+  // always also be picked on the car). Hidden ones keep their meshes out of broader parts.
   const components: PreparedComponent[] = [];
-  for (const { key, entry, meshes } of selected) {
-    if (!meshes.length) continue;
+  for (const { entry, meshes } of selected) {
+    const owned = meshes.filter((m) => owner.get(m) === entry);
+    if (entry.hidden || !owned.length) continue;
     components.push({
-      key: key as VehicleComponentKey,
+      key: entry.key,
       label: entry.label,
       description: entry.description,
       focus: entry.focus,
       meshes,
+      owned,
+      displayOrder: entry.displayOrder,
       box: boxOf(meshes),
       anchors: clusters(meshes),
     });
   }
+  // Stable sort: equal displayOrder keeps declaration order.
+  components.sort((a, b) => a.displayOrder - b.displayOrder);
 
-  // Later entries win, so specific parts (wheels, lights) take precedence over broad ones (paint).
   const componentOf = new Map<Mesh, VehicleComponentKey>();
-  for (const c of components) for (const m of c.meshes) componentOf.set(m, c.key);
+  for (const c of components) for (const m of c.owned) componentOf.set(m, c.key);
+
+  if (process.env.NODE_ENV !== "production" && missing.length) {
+    console.warn(`[vehicle] ${config.src}: selectors matched nothing`, missing);
+  }
 
   const wheelRadius = wheelMeshes.length ? (tyreBox.max.y - tyreBox.min.y) / 2 : 0.33;
   const prepared: PreparedVehicle = { wheels, wheelRadius, componentOf, components, box, missing };

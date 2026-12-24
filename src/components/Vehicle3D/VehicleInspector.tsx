@@ -94,7 +94,7 @@ export default function VehicleInspector({ vehicles, initialId, onClose }: Vehic
     (v: PreparedVehicle) => {
       if (!vehicle) return;
       setPrepared({ id: vehicle.id, vehicle: v });
-      if (v.missing.length) console.warn(`[viewer] ${vehicle.id}: unmatched selectors`, v.missing);
+      // Unmatched selectors are reported by prepareVehicle (development only).
       if (process.env.NODE_ENV !== "production") (window as unknown as Record<string, unknown>).__motionVehicle = v;
     },
     [vehicle],

@@ -16,9 +16,14 @@ Obsidian #090A0B, Carbon #141619, Graphite #22262A, Silver #B8BDC3, Pearl #F1F0E
 Z-layer tokens: `--z-architecture 1, --z-wall-title 2, --z-platform 3, --z-vehicle 4, --z-floor-fx 5, --z-foreground 6`.
 
 ## Structure
-- `src/types/vehicle.ts` — `Vehicle`, `VehicleImage` (has optional `groundLine` = tyre contact as fraction of image height), `DataStatus`.
-- `src/data/vehicles.ts` — 3 vehicles (Porsche 911 GT3 RS, BMW M4 Competition, Mercedes-Benz AMG GT Black Series); specs `specStatus: "unverified"`; 2D placeholder image per vehicle (now an invisible proxy on desktop); `model3DPath` set for all three. `featuredVehicleIndex = 0`.
-- `src/data/vehicleModels.ts` + `src/types/vehicleModel.ts` — per-vehicle 3D config: wheels selector, component map (real node/material names from the model audit), neutral descriptions, focus angles, limitations.
+- **Vehicle data (Phase 5.2, universal architecture)** — source of truth:
+  - `src/data/definitions/<id>.ts` — ONE `VehicleDefinition` per vehicle (`types/vehicle.ts`): `id` (kebab, = asset folder), `status` published|draft, `identity`, `specs` (`status` unverified), `colors`, `media.hero` (placeholder SVG via `data/placeholders.ts`; gallery optional), `model3D` (`types/vehicleModel.ts`: `src` defaults to `/models/<id>/model.glb`, rotationY/scale/camera default 0/1/{38,76}, exposure/spotlight, `wheels` selector, `components: ComponentEntry[]`, limitations).
+  - `src/data/componentCatalogue.ts` — `COMPONENT_CATALOGUE` (`as const`; `ComponentKey = keyof`): label, group, `priority` (mesh ownership; higher wins, tie → later entry), `displayOrder` (carousel), description, focus defaults. Entries override per field; `hidden` claims meshes but is never offered/clickable. A component is offered only if it owns ≥1 mesh (`prepareVehicle`: `owned` for picking, `meshes` = all matched for framing). New category = one catalogue entry.
+  - `src/data/registry.ts` — `allVehicles`, `getVehicle`, `getPublished({brand,category})`, `capabilitiesOf` (derived). `src/data/showroom.ts` — curated homepage order (`homepageShowroom.vehicles`); registering ≠ on homepage.
+  - `src/data/validateVehicles.ts` — runs at module load (throws → build fails): ids, duplicates, catalogue keys, selectors, values, showroom refs. `src/data/modelFiles.ts` (server, called in `page.tsx`): GLB exists. Unmatched selectors: dev `console.warn` in `prepareVehicle`.
+  - `src/data/resolveModel.ts` — `resolveModel3D` (catalogue defaults → `VehicleModelConfig`), `modelSrc`.
+  - Compatibility adapters (keep until consumers move): `src/data/vehicles.ts` (`vehicles` = showroom order as flat legacy `Vehicle`, `toLegacyVehicle`, `getVehicleById`), `src/data/vehicleModels.ts` (`vehicleModels`, `getVehicleModel` → resolved config). `VehicleComponentKey` = alias of `ComponentKey`.
+  - Add a vehicle: definition file → import in `registry.ts` → GLB at `public/models/<id>/model.glb` → (optional) list in `showroom.ts`.
 - `src/data/navigation.ts` — nav items (hash anchors, sections not built yet), brand name.
 - `src/app/page.tsx` — Navbar + HeroSection(vehicles) + VehicleSequence(vehicles).
 - Components (`src/components/<Name>/<Name>.tsx + .module.css`):
@@ -40,7 +45,7 @@ Z-layer tokens: `--z-architecture 1, --z-wall-title 2, --z-platform 3, --z-vehic
 - Later scenes/meta/counter are hidden via CSS until GSAP shows them; in fallback they're `display:none` and VehicleSequence shows them. CSS entrance animations (`.entrance`) only on vehicle 1; WallTitle uses `backwards` fill so GSAP can control opacity.
 
 ## Status
-- Phase 1, 1.1, Phase 2, Phase 3 done: all three vehicles are real 3D in the scroll showroom with in-place component inspection.
+- Phase 1, 1.1, Phase 2, Phase 3, Phase 4/4.1.1 (lighting, full-screen inspection, component spotlight), Phase 5.2 (universal vehicle data: definitions, catalogue, registry, curated showroom, validation) done.
 - Models: Porsche GT3 RS 8.6 MB, BMW M4 (2024 GLB; variants pruned + materials restored by `assets-source/tools/bmw-2024-prep.mjs`) 6.1 MB, Mercedes Black Series 6.6 MB. Unused candidates kept in `assets-source/` (Porsche 2022, BMW 2025 FBX, old BMW FBX).
 - Placeholder car: `public/vehicles/placeholder-coupe.svg` (1600×600, groundLine 532/600). Final asset needed: transparent WebP 3200×1400, side/low ¾ view, at `public/vehicles/<id>/hero.webp`; then set `isPlaceholder: false` and its `groundLine`.
 - Pushed to `origin/main` (https://github.com/javaASH/Car_MOTO_As.git); `main` tracks `origin/main`. First commit `a838133` contains the user's real email (already public).
