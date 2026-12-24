@@ -11,8 +11,14 @@ import { REFERENCE_LENGTH, SILHOUETTE, useRuntime } from "./showroomContext";
 
 const { ACTION } = CameraControlsImpl;
 const FOV = 20;
+/** Inspection lens: wider and more natural for close-ups; eased in from the showroom lens. */
+const INSPECT_FOV = 30;
+/** Share of the viewport height taken by the inspection top bar and component carousel. */
+const UI_FRACTION = 0.2;
 const ELEVATION = MathUtils.degToRad(7);
 const LOOK_Y = 0.7;
+
+const lensFor = (camera: PerspectiveCamera) => ({ fov: INSPECT_FOV, aspect: camera.aspect, uiFraction: UI_FRACTION });
 
 interface ShowroomRigProps {
   /** The first vehicle's 2D proxy defines the rest position, ground line and on-screen size. */
@@ -83,16 +89,20 @@ export default function ShowroomRig({ reference, reducedMotion }: ShowroomRigPro
     }
     runtime.layout.canvasLeft = canvas.left;
 
-    // Lens shift eases out during inspection (orbiting needs a centred lens) and back afterwards.
+    // Inspection: centred lens (orbiting needs it), nudged up so the subject sits in the area
+    // between the top bar and the carousel; wider field of view. Both ease back on exit.
     const l = lens.current;
-    // While inspecting, shift the frame right so the subject clears the inspection panel (left).
-    const tx = phase.current === "inspect" ? -Math.min(190, W * 0.12) : l.tx;
-    const ty = phase.current === "inspect" ? 0 : l.ty;
+    const inspect = phase.current === "inspect";
+    const tx = inspect ? 0 : l.tx;
+    const ty = inspect ? (H * UI_FRACTION) / 4 : l.ty;
     const k = reducedMotion ? 1 : Math.min(1, delta * 3.5);
     l.x += (tx - l.x) * k;
     l.y += (ty - l.y) * k;
     if (Math.abs(tx - l.x) < 0.05) l.x = tx;
     if (Math.abs(ty - l.y) < 0.05) l.y = ty;
+    const fov = inspect ? INSPECT_FOV : FOV;
+    camera.fov += (fov - camera.fov) * k;
+    if (Math.abs(fov - camera.fov) < 0.01) camera.fov = fov;
     camera.setViewOffset(W, H, l.x, l.y, W, H);
   });
 
@@ -133,13 +143,13 @@ export default function ShowroomRig({ reference, reducedMotion }: ShowroomRigPro
       const component = focus && v.prepared.components.find((x) => x.key === focus);
       let p: Pose;
       if (component) {
-        const anchors = component.anchors.map((a) => a.clone().applyMatrix4(m));
+        const anchors = component.focus?.frame === "whole" ? [component.box.clone().applyMatrix4(m)] : component.anchors.map((a) => a.clone().applyMatrix4(m));
         const from = camera.position;
         const nearest = anchors.reduce((a, b) => (b.distanceToPoint(from) < a.distanceToPoint(from) ? b : a));
         const carCentre = v.prepared.box.clone().applyMatrix4(m).getCenter(new Vector3());
-        p = componentPose(nearest, carCentre, m, component.focus);
+        p = componentPose(nearest, carCentre, m, lensFor(camera), component.focus);
       } else {
-        p = overviewPose(v.prepared.box, m, camera, v.config.camera.azimuth, v.config.camera.polar);
+        p = overviewPose(v.prepared.box, m, lensFor(camera), v.config.camera.azimuth, v.config.camera.polar);
       }
       void c.setLookAt(p.position.x, p.position.y, p.position.z, p.target.x, p.target.y, p.target.z, !reducedMotion);
     });

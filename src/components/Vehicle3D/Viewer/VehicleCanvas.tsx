@@ -8,6 +8,9 @@ import type { VehicleComponentKey, VehicleModelConfig } from "@/types/vehicleMod
 import VehicleModel from "../Models/VehicleModel";
 import type { PreparedVehicle } from "../Models/prepareVehicle";
 import StudioLighting from "../Lighting/StudioLighting";
+
+/** The overlay viewer always uses the inspection preset (models face +Z here, hence the rig rotation). */
+const INSPECTION_MODE = { current: 1 };
 import ShowroomFloor, { PLINTH_HEIGHT } from "./ShowroomFloor";
 import CameraRig, { type ViewMode } from "../Camera/CameraRig";
 
@@ -44,7 +47,10 @@ export default function VehicleCanvas({ url, config, mode, resetToken, focus, on
   const focusAnchors = useMemo(() => {
     const component = focus && vehicle?.components.find((c) => c.key === focus);
     return component
-      ? { anchors: component.anchors.map((a) => a.clone().translate(new Vector3(0, PLINTH_HEIGHT, 0))), config: component.focus }
+      ? {
+          anchors: (component.focus?.frame === "whole" ? [component.box] : component.anchors).map((a) => a.clone().translate(new Vector3(0, PLINTH_HEIGHT, 0))),
+          config: component.focus,
+        }
       : null;
   }, [focus, vehicle]);
   const size = vehicle?.box.getSize(new Vector3()) ?? new Vector3(2, 1.3, 4.6);
@@ -58,7 +64,7 @@ export default function VehicleCanvas({ url, config, mode, resetToken, focus, on
     >
       <color attach="background" args={["#090a0b"]} />
       <fog attach="fog" args={["#090a0b", 14, 30]} />
-      <StudioLighting shadows={!lowPower} />
+      <StudioLighting mode={INSPECTION_MODE} rotationY={-Math.PI / 2} shadows={!lowPower} />
 
       <Suspense fallback={null}>
         <VehicleModel
@@ -69,7 +75,7 @@ export default function VehicleCanvas({ url, config, mode, resetToken, focus, on
           baseY={PLINTH_HEIGHT}
           onReady={handleReady}
           onPick={(key) => {
-            if (mode === "inspect" && key) onFocus(key);
+            if (key) onFocus(key);
           }}
         />
         {vehicle && <ShowroomFloor width={size.x} length={size.z} shadowResolution={lowPower ? 512 : 1024} />}

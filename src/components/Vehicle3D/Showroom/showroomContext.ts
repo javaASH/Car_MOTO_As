@@ -29,6 +29,8 @@ export interface ShowroomRuntime {
   vehicles: Map<string, RegisteredVehicle>;
   /** 0–1 studio dimming while a component is in focus (owned by InspectionLighting). */
   dim: { current: number };
+  /** 0 = showroom lighting, 1 = inspection lighting, eased (owned by InspectionLighting). */
+  mode: { current: number };
   /** Extra horizontal offset in px for the first vehicle's arrival (owned by a GSAP tween). */
   intro: { px: number };
 }
@@ -37,6 +39,7 @@ export const createRuntime = (): ShowroomRuntime => ({
   layout: { valid: false, gx: 0, gy: 0, ppm: 1, canvasLeft: 0 },
   vehicles: new Map(),
   dim: { current: 0 },
+  mode: { current: 0 },
   intro: { px: 0 },
 });
 

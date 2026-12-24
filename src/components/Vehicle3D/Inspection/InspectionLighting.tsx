@@ -7,7 +7,7 @@ import { Object3D, Vector3, type SpotLight } from "three";
 import { useShowroom } from "../showroomStore";
 import { useRuntime } from "../Showroom/showroomContext";
 
-const SPOT_INTENSITY = 110;
+const SPOT_INTENSITY = 70;
 
 /**
  * Focused light for the selected component: a soft spotlight aimed at the part while the studio
@@ -41,8 +41,10 @@ export default function InspectionLighting({ reducedMotion }: { reducedMotion: b
   }, [inspecting, focus, runtime, target]);
 
   useFrame((_, delta) => {
+    const ease = (from: number, to: number, rate: number) => (reducedMotion ? to : from + (to - from) * Math.min(1, delta * rate));
+    runtime.mode.current = ease(runtime.mode.current, inspecting ? 1 : 0, 2.5);
     const want = inspecting && focus ? 1 : 0;
-    level.current = reducedMotion ? want : level.current + (want - level.current) * Math.min(1, delta * 3);
+    level.current = ease(level.current, want, 3);
     runtime.dim.current = level.current;
     // Intensity only: toggling visibility would change the light count and recompile every shader.
     if (spot.current) spot.current.intensity = SPOT_INTENSITY * level.current;

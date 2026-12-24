@@ -9,9 +9,9 @@
   position: relative;
   min-height: 0;
   container-type: size;
-  --img-w: min(76cqw, 205cqh);
+  --img-w: min(90cqw, 240cqh);
   --car-x: 47cqw;
-  --ground-y: 80cqh;
+  --ground-y: 82cqh;
 }
 
 /* One vehicle's layers. No z-index/transform, so no stacking context. */
@@ -61,15 +61,15 @@
   height: var(--ground-y);
   transform: translateX(-50%);
   clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
-  background: linear-gradient(to bottom, rgba(241, 240, 236, 0.03), rgba(241, 240, 236, 0.01) 75%, transparent);
+  background: linear-gradient(to bottom, rgba(241, 240, 236, 0.055), rgba(241, 240, 236, 0.018) 75%, transparent);
   filter: blur(44px);
 }
 
 @media (max-width: 1023px) {
   .stage {
     margin-inline: calc(var(--gutter) * -1);
-    --img-w: min(88cqw, 195cqh);
-    --ground-y: 78cqh;
+    --img-w: min(96cqw, 215cqh);
+    --ground-y: 80cqh;
     --car-x: 48cqw;
   }
 }

@@ -8,6 +8,7 @@ import { getVehicleModel } from "@/data/vehicleModels";
 import VehicleCanvas, { type ViewMode } from "./Viewer/VehicleCanvas";
 import VehicleModel from "./Models/VehicleModel";
 import type { PreparedVehicle } from "./Models/prepareVehicle";
+import ComponentCarousel from "./Inspection/ComponentCarousel";
 import styles from "./VehicleInspector.module.css";
 
 export interface VehicleInspectorProps {
@@ -99,6 +100,12 @@ export default function VehicleInspector({ vehicles, initialId, onClose }: Vehic
     [vehicle],
   );
 
+  // One selection path for the carousel and for clicks on the real mesh.
+  const selectComponent = useCallback((key: VehicleComponentKey) => {
+    setMode("inspect");
+    setFocus(key);
+  }, []);
+
   const goTo = (next: number) => {
     setIndex((next + available.length) % available.length);
     setFocus(null);
@@ -137,7 +144,7 @@ export default function VehicleInspector({ vehicles, initialId, onClose }: Vehic
               mode={mode}
               resetToken={resetToken}
               focus={focus}
-              onFocus={setFocus}
+              onFocus={selectComponent}
               onPrepared={handlePrepared}
               reducedMotion={reducedMotion}
               lowPower={lowPower}
@@ -149,7 +156,9 @@ export default function VehicleInspector({ vehicles, initialId, onClose }: Vehic
 
       <header className={styles.top}>
         <div className={styles.title}>
-          <span className={styles.eyebrow}>{mode === "inspect" ? "Inspection" : "Showroom"}</span>
+          <span className={styles.eyebrow}>
+            {(focus && components.find((c) => c.key === focus)?.label) ?? (mode === "inspect" ? "Inspection" : "Showroom")}
+          </span>
           <h2 id="inspector-title" className={styles.name}>
             <span className={styles.brand}>{vehicle?.brand}</span> {vehicle?.model}
           </h2>
@@ -174,16 +183,10 @@ export default function VehicleInspector({ vehicles, initialId, onClose }: Vehic
           </div>
         )}
 
-        {mode === "inspect" && components.length > 0 && (
-          <ul className={styles.components} aria-label="Components">
-            {components.map((c) => (
-                <li key={c.key}>
-                  <button type="button" className={styles.chip} aria-pressed={focus === c.key} onClick={() => setFocus(c.key)}>
-                    {c.label}
-                  </button>
-                </li>
-              ))}
-          </ul>
+        {components.length > 0 && (
+          <div className={styles.carouselRow}>
+            <ComponentCarousel components={components} active={focus} onSelect={selectComponent} />
+          </div>
         )}
 
         <div className={styles.actions}>

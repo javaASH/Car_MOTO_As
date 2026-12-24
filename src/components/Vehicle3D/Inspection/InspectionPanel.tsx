@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { brandName } from "@/data/navigation";
 import { showroom, useShowroom } from "../showroomStore";
+import ComponentCarousel from "./ComponentCarousel";
 import styles from "./InspectionPanel.module.css";
 
 interface InspectionPanelProps {
   vehicles: readonly { id: string; brand: string; model: string }[];
 }
 
-/** In-place inspection UI over the homepage showroom: vehicle, selected part, part list, back/exit. */
+/**
+ * Full-screen inspection chrome over the homepage showroom: a compact top bar (identity, vehicle,
+ * selected part, back/exit) and a bottom component carousel. The car keeps the rest of the screen.
+ */
 export default function InspectionPanel({ vehicles }: InspectionPanelProps) {
   const inspecting = useShowroom((s) => s.inspecting);
   const focus = useShowroom((s) => s.focus);
@@ -38,51 +43,46 @@ export default function InspectionPanel({ vehicles }: InspectionPanelProps) {
   if (!vehicle) return null;
 
   return (
-    <div className={styles.panel} role="region" aria-label={`Inspecting ${vehicle.brand} ${vehicle.model}`}>
-      <div className={styles.head}>
-        <p className={styles.eyebrow}>Inspection</p>
-        <button ref={exitRef} type="button" className={styles.close} onClick={() => showroom.exit()} aria-label="Exit inspection">
-          <span aria-hidden="true" />
-        </button>
-      </div>
-
-      <h2 className={styles.vehicle}>
-        <span className={styles.brand}>{vehicle.brand}</span> {vehicle.model}
-      </h2>
-
-      <div className={styles.detail} aria-live="polite">
-        {selected ? (
-          <>
-            <p className={styles.part}>{selected.label}</p>
-            {selected.description && <p className={styles.description}>{selected.description}</p>}
-          </>
-        ) : (
-          <p className={styles.hint}>Select a part of the car. Drag to rotate, scroll to zoom.</p>
-        )}
-      </div>
-
-      {components.length > 0 && (
-        <ul className={styles.parts} aria-label="Components">
-          {components.map((c) => (
-            <li key={c.key}>
-              <button type="button" className={styles.chip} aria-pressed={focus === c.key} onClick={() => showroom.focus(c.key)}>
-                {c.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <div className={styles.actions}>
-        {selected && (
-          <button type="button" className={styles.action} onClick={() => showroom.focus(null)}>
-            ← Back to vehicle
+    <div className={styles.chrome} role="region" aria-label={`Inspecting ${vehicle.brand} ${vehicle.model}`}>
+      <header className={styles.top}>
+        <p className={styles.identity}>
+          <span className={styles.brandMark}>{brandName}</span>
+          <span className={styles.sep} aria-hidden="true" />
+          <span className={styles.vehicle}>
+            <span className={styles.make}>{vehicle.brand}</span> {vehicle.model}
+          </span>
+          {selected && (
+            <>
+              <span className={styles.slash} aria-hidden="true">/</span>
+              <span key={selected.key} className={styles.part}>{selected.label}</span>
+            </>
+          )}
+        </p>
+        <div className={styles.actions}>
+          {selected && (
+            <button type="button" className={styles.action} onClick={() => showroom.focus(null)}>
+              ← Vehicle
+            </button>
+          )}
+          <button ref={exitRef} type="button" className={styles.exit} onClick={() => showroom.exit()} aria-label="Exit inspection">
+            <span className={styles.exitLabel}>Exit</span>
+            <span className={styles.cross} aria-hidden="true" />
           </button>
-        )}
-        <button type="button" className={styles.action} onClick={() => showroom.exit()}>
-          Exit inspection
-        </button>
-      </div>
+        </div>
+      </header>
+
+      <footer className={styles.bottom}>
+        <p className={styles.caption} aria-live="polite">
+          {selected ? (
+            <span key={selected.key} className={styles.captionText}>
+              <strong>{selected.label}</strong> — {selected.description ?? "Selected component."}
+            </span>
+          ) : (
+            <span className={styles.captionText}>Select a part on the car or below · drag to rotate · scroll to zoom</span>
+          )}
+        </p>
+        <ComponentCarousel components={components} active={focus} onSelect={(key) => showroom.focus(key)} />
+      </footer>
     </div>
   );
 }

@@ -111,3 +111,13 @@
     display: none;
   }
 }
+
+/* In-place 3D inspection brings its own compact top bar; the site navigation steps aside. */
+.header {
+  transition: opacity 0.5s var(--ease-cinematic), visibility 0.5s;
+}
+
+:global(html[data-inspecting]) .header {
+  opacity: 0;
+  visibility: hidden;
+}

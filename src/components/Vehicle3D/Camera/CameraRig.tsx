@@ -25,6 +25,8 @@ interface CameraRigProps {
 }
 
 const deg = MathUtils.degToRad;
+/** Share of the overlay viewport height used by its header and component carousel. */
+const OVERLAY_UI = 0.3;
 
 /** Distance at which the whole car fits the frame at the given viewing angle. */
 function fitDistance(box: Box3, camera: PerspectiveCamera, azimuth: number) {
@@ -77,7 +79,7 @@ export default function CameraRig({ box, mode, resetToken, focus, azimuth, polar
     if (!c || !box || !focus?.anchors.length) return;
     const from = camera.position;
     const nearest = focus.anchors.reduce((a, b) => (b.distanceToPoint(from) < a.distanceToPoint(from) ? b : a));
-    const p = componentPose(nearest, box.getCenter(new Vector3()), new Matrix4(), focus.config);
+    const p = componentPose(nearest, box.getCenter(new Vector3()), new Matrix4(), { fov: camera.fov, aspect: camera.aspect, uiFraction: OVERLAY_UI }, focus.config);
     void c.setLookAt(p.position.x, p.position.y, p.position.z, p.target.x, p.target.y, p.target.z, !reducedMotion);
   }, [focus, box, reducedMotion, camera]);
 

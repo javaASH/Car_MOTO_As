@@ -1,15 +1,16 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { ACESFilmicToneMapping, type Mesh, type MeshStandardMaterial } from "three";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Canvas } from "@react-three/fiber";
+import { ACESFilmicToneMapping } from "three";
 import { getVehicleModel } from "@/data/vehicleModels";
 import StudioLighting from "../Lighting/StudioLighting";
 import InspectionLighting from "../Inspection/InspectionLighting";
-import { showroom, useShowroom } from "../showroomStore";
+import { showroom } from "../showroomStore";
 import ShowroomRig from "./ShowroomRig";
+import StudioFloor from "./StudioFloor";
 import ShowroomVehicle, { type VehicleProxy } from "./ShowroomVehicle";
-import { RuntimeContext, createRuntime, useRuntime } from "./showroomContext";
+import { RuntimeContext, createRuntime } from "./showroomContext";
 
 export interface ShowroomVehicleInput {
   id: string;
@@ -24,29 +25,6 @@ interface ShowroomCanvasProps {
   root: HTMLElement;
   reducedMotion: boolean;
   lowPower: boolean;
-}
-
-/** Floor disc under the inspected car, so orbiting never reveals the flat 2D stage behind. */
-function InspectionFloor({ reducedMotion }: { reducedMotion: boolean }) {
-  const runtime = useRuntime();
-  const mesh = useRef<Mesh>(null);
-  const inspecting = useShowroom((s) => s.inspecting);
-  useFrame((_, delta) => {
-    const m = mesh.current;
-    if (!m) return;
-    const mat = m.material as MeshStandardMaterial;
-    const want = inspecting ? 1 : 0;
-    mat.opacity = reducedMotion ? want : mat.opacity + (want - mat.opacity) * Math.min(1, delta * 3);
-    m.visible = mat.opacity > 0.01;
-    const v = inspecting && runtime.vehicles.get(inspecting);
-    if (v) m.position.x = v.group.position.x;
-  });
-  return (
-    <mesh ref={mesh} rotation-x={-Math.PI / 2} position-y={-0.002} visible={false}>
-      <circleGeometry args={[14, 96]} />
-      <meshStandardMaterial color="#070809" roughness={1} metalness={0} transparent opacity={0} />
-    </mesh>
-  );
 }
 
 /**
@@ -103,9 +81,9 @@ export default function ShowroomCanvas({ vehicles, root, reducedMotion, lowPower
       style={{ background: "transparent" }}
     >
       <RuntimeContext value={runtime}>
-        <StudioLighting shadows={false} dim={runtime.dim} />
+        <StudioLighting mode={runtime.mode} dim={runtime.dim} />
         <InspectionLighting reducedMotion={reducedMotion} />
-        <InspectionFloor reducedMotion={reducedMotion} />
+        <StudioFloor reducedMotion={reducedMotion} />
         <ShowroomRig reference={reference} reducedMotion={reducedMotion} />
         {proxies.map((proxy, i) =>
           // Sequential loading: each vehicle starts once the previous one is in.

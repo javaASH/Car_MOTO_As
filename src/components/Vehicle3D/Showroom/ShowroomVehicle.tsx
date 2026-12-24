@@ -5,12 +5,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import gsap from "gsap";
-import { Vector3, type Group } from "three";
+import { MathUtils, Vector3, type Group } from "three";
 import type { VehicleComponentKey, VehicleModelConfig } from "@/types/vehicleModel";
 import VehicleModel from "../Models/VehicleModel";
 import type { PreparedVehicle } from "../Models/prepareVehicle";
 import { showroom } from "../showroomStore";
-import { SHOWROOM_YAW, useRuntime } from "./showroomContext";
+import { REFERENCE_LENGTH, SHOWROOM_YAW, useRuntime } from "./showroomContext";
 
 export interface VehicleProxy {
   id: string;
@@ -43,6 +43,8 @@ export default function ShowroomVehicle({ proxy, lowPower, arrive, onLoaded }: S
   // The contact shadow is rendered once, so wait until the car has actually been on screen.
   const [shown, setShown] = useState(false);
   const size = prepared?.box.getSize(new Vector3());
+  // Equal presence: each car is shown at the reference length (within ±8 % of its true size).
+  const presence = size ? MathUtils.clamp(REFERENCE_LENGTH / size.z, 0.92, 1.08) : 1;
 
   // Registration happens after commit, when the group ref is guaranteed to be attached.
   useEffect(() => {
@@ -95,7 +97,7 @@ export default function ShowroomVehicle({ proxy, lowPower, arrive, onLoaded }: S
     g.visible = inspecting ? inspecting === proxy.id : !hidden;
     if (g.visible && !shown) setShown(true);
     g.position.x = X;
-    const roll = -X / prepared.wheelRadius;
+    const roll = -X / (prepared.wheelRadius * presence);
     for (const w of prepared.wheels) w.rotation.x = roll;
   });
 
@@ -112,7 +114,7 @@ export default function ShowroomVehicle({ proxy, lowPower, arrive, onLoaded }: S
   );
 
   return (
-    <group ref={group} rotation-y={SHOWROOM_YAW} visible={false}>
+    <group ref={group} rotation-y={SHOWROOM_YAW} scale={presence} visible={false}>
       <VehicleModel url={proxy.url} config={proxy.config} lowPower={lowPower} onReady={setPrepared} onPick={onPick} />
       {size && shown && (
         <ContactShadows

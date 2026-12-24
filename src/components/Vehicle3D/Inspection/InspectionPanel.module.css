@@ -1,143 +1,169 @@
-.panel {
+/* Chrome layer: covers the hero but lets clicks through to the 3D car except on its controls. */
+.chrome {
   position: absolute;
+  inset: 0;
   z-index: 8;
-  left: max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)));
-  bottom: clamp(1.5rem, 5vh, 3rem);
-  display: grid;
-  gap: 1rem;
-  width: min(360px, calc(100vw - 2 * var(--gutter)));
-  padding: 1.25rem 1.25rem 1.1rem;
-  border: 1px solid var(--line);
-  border-left: 1px solid var(--accent);
-  background: rgba(9, 10, 11, 0.78);
-  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
   animation: enter 0.6s var(--ease-cinematic) both;
 }
 
-.head {
+.top,
+.bottom {
+  pointer-events: none;
+  padding-inline: max(var(--gutter), calc((100% - var(--max-width)) / 2 + var(--gutter)));
+}
+
+.top > *,
+.bottom > * {
+  pointer-events: auto;
+}
+
+.top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
+  height: var(--nav-height);
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(to bottom, rgba(9, 10, 11, 0.7), rgba(9, 10, 11, 0));
 }
 
-.eyebrow {
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 0.625rem;
-  letter-spacing: var(--tracking-label);
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--accent);
 }
 
-.close {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
+.brandMark {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  color: var(--fg);
 }
 
-.close span::before,
-.close span::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 12px;
-  height: 1px;
-  background: var(--fg);
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.close span::after {
-  transform: translate(-50%, -50%) rotate(-45deg);
+.sep {
+  width: 1px;
+  height: 14px;
+  background: var(--line-strong);
 }
 
 .vehicle {
-  font-family: var(--font-display);
-  font-stretch: 115%;
-  font-weight: 400;
-  font-size: 1.0625rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--fg);
 }
 
-.brand {
+.make {
   color: var(--fg-muted);
 }
 
-.detail {
-  display: grid;
-  gap: 0.35rem;
-  min-height: 2.6rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--line);
+.slash {
+  color: var(--accent);
 }
 
 .part {
-  font-family: var(--font-display);
-  font-stretch: 112%;
-  font-size: 1.375rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: var(--accent);
   animation: enter 0.45s var(--ease-cinematic) both;
 }
 
-.description,
-.hint {
-  font-size: 0.8125rem;
-  color: var(--fg-muted);
-}
-
-.parts {
+.actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  list-style: none;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.chip,
-.action {
-  min-height: 32px;
-  padding: 0.35rem 0.7rem;
+.action,
+.exit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 36px;
+  padding: 0.35rem 0.8rem;
   border: 1px solid var(--line-strong);
-  background: none;
+  background: rgba(9, 10, 11, 0.45);
   font-family: var(--font-mono);
   font-size: 0.5625rem;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--fg);
   cursor: pointer;
   transition: border-color 0.3s, color 0.3s;
 }
 
-.action {
-  min-height: 38px;
-  font-size: 0.625rem;
-}
-
-.chip:hover,
 .action:hover,
-.chip[aria-pressed="true"] {
+.exit:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-/* Selection is shown by border, colour and a marker — not colour alone. */
-.chip[aria-pressed="true"]::before {
-  content: "● ";
+.cross {
+  position: relative;
+  width: 10px;
+  height: 10px;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
+.cross::before,
+.cross::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.cross::after {
+  transform: rotate(-45deg);
+}
+
+.bottom {
+  display: grid;
   gap: 0.5rem;
+  padding-bottom: clamp(0.9rem, 2.5vh, 1.5rem);
+  background: linear-gradient(to top, rgba(9, 10, 11, 0.75), rgba(9, 10, 11, 0));
 }
 
-.close:focus-visible,
-.chip:focus-visible,
-.action:focus-visible {
+.bottom > nav {
+  justify-self: center;
+  max-width: 100%;
+}
+
+.caption {
+  justify-self: center;
+  max-width: min(640px, 100%);
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--fg-muted);
+}
+
+.caption strong {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.captionText {
+  display: inline-block;
+  animation: enter 0.45s var(--ease-cinematic) both;
+}
+
+.action:focus-visible,
+.exit:focus-visible {
   outline: 1px solid var(--accent);
   outline-offset: 3px;
 }
@@ -145,6 +171,21 @@
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
+  }
+}
+
+@media (max-width: 1023px) {
+  .brandMark,
+  .sep {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome,
+  .part,
+  .captionText {
+    animation: none;
   }
 }

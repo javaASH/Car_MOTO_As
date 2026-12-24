@@ -15,15 +15,15 @@ export const vehicleModels: Readonly<Record<string, VehicleModelConfig>> = {
     // Sketchfab export: every object is "Object_n", so parts are selected by material.
     wheels: { materials: ["EXT_Tyre.001", "SSR_Rim"] },
     components: {
-      paint: { label: "Bodywork", description: "Exterior body panels.", materials: ["Wheel_Paint_Red_35"] },
-      windows: { label: "Glass", description: "Windscreen and side glass.", materials: ["Wheel_Paint_Red_2"] },
+      paint: { label: "Bodywork", description: "Exterior body panels.", materials: ["Wheel_Paint_Red_35"], focus: { azimuth: 40, elevation: 18, frame: "whole" } },
+      windows: { label: "Glass", description: "Windscreen and side glass.", materials: ["Wheel_Paint_Red_2"], focus: { azimuth: 30, elevation: 22, frame: "whole" } },
       interior: {
         label: "Interior",
         description: "Cockpit and driver's environment.",
         materials: ["Wheel_Paint_Red_30", "Wheel_Paint_Red_31", "Wheel_Paint_Red_27", "INT_CLUSTER_WARNING_LIGHTS"],
-        focus: { azimuth: 80, elevation: 20, distance: 3.4 },
+        focus: { azimuth: 70, elevation: 30, frame: "whole", context: 1.2 },
       },
-      wheels: { label: "Wheels", description: "Forged wheel and tyre.", materials: ["EXT_Tyre.001", "SSR_Rim"], focus: { distance: 3.2 } },
+      wheels: { label: "Wheels", description: "Forged wheel and tyre.", materials: ["EXT_Tyre.001", "SSR_Rim"], focus: { context: 1.15 } },
       headlights: {
         label: "Headlights",
         description: "Front lighting assembly.",
@@ -49,27 +49,28 @@ export const vehicleModels: Readonly<Record<string, VehicleModelConfig>> = {
     // Rolling parts only; calipers and the axle-wide hub meshes stay fixed.
     wheels: { nodes: [...corners("M4_2024_wheels_m_black"), ...corners("M4_2024_tire_pzero"), ...corners("M4_2024_brakedisc_R_carbon")] },
     components: {
-      paint: { label: "Bodywork", description: "Exterior body panels.", materials: ["M4_2024_paint"] },
+      paint: { label: "Bodywork", description: "Exterior body panels.", materials: ["M4_2024_paint"], focus: { azimuth: 40, elevation: 18, frame: "whole" } },
       windows: {
         label: "Glass",
         description: "Windscreen, door and side glass.",
         nodes: ["M4_2024_windshield", "M4_2024_doorglass_FL", "M4_2024_doorglass_FR", "M4_2024_sideglass_L", "M4_2024_sideglass_R", "M4_2024_backlight"],
+        focus: { azimuth: 30, elevation: 22, frame: "whole" },
       },
       doors: {
         label: "Doors",
         description: "Driver and passenger doors.",
         nodes: ["M4_2024_door_FL", "M4_2024_door_FR", "M4_2024_doorpanel_FL", "M4_2024_doorpanel_FR"],
-        focus: { elevation: 12, distance: 3.6 },
+        focus: { elevation: 12 },
       },
-      bonnet: { label: "Bonnet", description: "Front bonnet.", nodes: ["M4_2024_hood"], focus: { azimuth: 20, elevation: 35, distance: 3.4 } },
-      spoiler: { label: "Boot lid", description: "Boot lid with integrated rear spoiler.", nodes: ["M4_2024_trunk"], focus: { azimuth: 160, elevation: 30, distance: 3.2 } },
+      bonnet: { label: "Bonnet", description: "Front bonnet.", nodes: ["M4_2024_hood"], focus: { azimuth: 20, elevation: 35 } },
+      spoiler: { label: "Boot lid", description: "Boot lid with integrated rear spoiler.", nodes: ["M4_2024_trunk"], focus: { azimuth: 160, elevation: 30 } },
       interior: {
         label: "Interior",
         description: "Cockpit and driver's environment.",
         nodes: ["M4_2024_seat_FL", "M4_2024_seat_FR", "M4_2024_seats_R", "M4_2024_dash", "M4_2024_steer_comp", "M4_2024_console"],
-        focus: { azimuth: 80, elevation: 20, distance: 3.4 },
+        focus: { azimuth: 70, elevation: 30, frame: "whole", context: 1.2 },
       },
-      grille: { label: "Kidney grille", description: "Front grille.", nodes: ["M4_2024_grille_F_competi"], focus: { azimuth: 10, elevation: 10, distance: 2.6 } },
+      grille: { label: "Kidney grille", description: "Front grille.", nodes: ["M4_2024_grille_F_competi"], focus: { azimuth: 18, elevation: 12, context: 1.35 } },
       headlights: {
         label: "Headlights",
         description: "Front lighting assembly.",
@@ -83,18 +84,18 @@ export const vehicleModels: Readonly<Record<string, VehicleModelConfig>> = {
         focus: { azimuth: 150, elevation: 12 },
       },
       mirrors: { label: "Mirrors", description: "Exterior mirror.", nodes: ["M4_2024_mirror_L", "M4_2024_mirror_R"] },
-      exhaust: { label: "Exhaust", description: "Quad exhaust outlets.", nodes: ["M4_2024_exhaust_double_straight"], focus: { azimuth: 175, elevation: 8, distance: 2.6 } },
+      exhaust: { label: "Exhaust", description: "Quad exhaust outlets.", nodes: ["M4_2024_exhaust_double_straight"], focus: { azimuth: 170, elevation: 10, context: 1.25 } },
       wheels: {
         label: "Wheels",
         description: "Wheel and tyre.",
         nodes: [...corners("M4_2024_wheels_m_black"), ...corners("M4_2024_tire_pzero")],
-        focus: { distance: 3.2 },
+        focus: { context: 1.15 },
       },
       brakes: {
         label: "Brakes",
         description: "Brake caliper and disc.",
         nodes: [...corners("M4_2024_caliper_FL_yellow"), ...corners("M4_2024_brakedisc_R_carbon")],
-        focus: { distance: 2.6 },
+        focus: { context: 1.15 },
       },
     },
     camera: { azimuth: 38, polar: 76 },
@@ -116,20 +117,20 @@ export const vehicleModels: Readonly<Record<string, VehicleModelConfig>> = {
       ],
     },
     components: {
-      paint: { label: "Bodywork", description: "Exterior body panels.", nodes: ["M_CarPaint_Max"] },
-      windows: { label: "Glass", description: "Windscreen.", nodes: ["M_Glass_WindowFront_Max.002"] },
+      paint: { label: "Bodywork", description: "Exterior body panels.", nodes: ["M_CarPaint_Max"], focus: { azimuth: 40, elevation: 18, frame: "whole" } },
+      windows: { label: "Glass", description: "Windscreen.", nodes: ["M_Glass_WindowFront_Max.002"], focus: { azimuth: 30, elevation: 22, frame: "whole" } },
       interior: {
         label: "Interior",
         description: "Cockpit and driver's environment.",
         nodes: ["M_Interior_Max.002", "M_InteriorTiled_Common_Max.001"],
-        focus: { azimuth: 80, elevation: 20, distance: 3.4 },
+        focus: { azimuth: 70, elevation: 30, frame: "whole", context: 1.2 },
       },
       engine: { label: "Engine", description: "Engine bay components.", nodes: ["M_Engine_Max", "M_Engine_Max.003"] },
       grille: {
         label: "Grilles & vents",
         description: "Front grille and air intakes.",
         nodes: ["M_GrilleA_Max", "M_GrilleA_Max.004", "M_GrilleA_Max.008", "M_GrilleB_Max", "M_GrilleB_Max.005", "M_GrilleC_Max"],
-        focus: { azimuth: 15, elevation: 10 },
+        focus: { azimuth: 18, elevation: 12, context: 1.35 },
       },
       mirrors: { label: "Mirrors", description: "Exterior mirror.", nodes: ["M_GlassOpaque_Mirror_Max", "M_GlassOpaque_Mirror_Max.004"] },
       headlights: {
@@ -141,7 +142,7 @@ export const vehicleModels: Readonly<Record<string, VehicleModelConfig>> = {
       wheels: {
         label: "Wheels",
         description: "Wheel, tyre and brake disc.",
-        focus: { distance: 3.2 },
+        focus: { context: 1.15 },
         nodes: ["M_Rim_Main_Max", "M_Rim_Main_Max.001", "M_Rim_Main_Max.002", "M_Rim_Main_Max.005", "M_Tire_Max_Kumho_Ecsta_V710_Small", "M_Tire_Max_Kumho_Ecsta_V710_Small.001", "M_Tire_Max_Kumho_Ecsta_V710_Small.002", "M_Tire_Max_Kumho_Ecsta_V710_Small.003"],
       },
       brakes: {

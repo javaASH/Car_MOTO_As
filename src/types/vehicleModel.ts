@@ -28,8 +28,10 @@ export interface MeshSelector {
 export interface ComponentFocus {
   azimuth?: number;
   elevation?: number;
-  /** Camera distance in metres from the component centre. */
-  distance?: number;
+  /** Scales the surrounding context in the close-up (1 = default; >1 shows more of the car). */
+  context?: number;
+  /** "whole" frames every instance together (cabin, glass); default frames the instance nearest the camera. */
+  frame?: "nearest" | "whole";
 }
 
 export interface VehicleComponent extends MeshSelector {
