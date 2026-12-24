@@ -80,3 +80,17 @@ export function componentPose(anchorWorld: Box3, carCentreWorld: Vector3, carMat
   const distance = MathUtils.clamp(extent / 2 / Math.min(vHalf, hHalf) + Math.min(size.x, size.z) / 2, FOCUS_MIN, FOCUS_MAX);
   return { position: target.clone().addScaledVector(dir, distance), target };
 }
+
+/**
+ * Which instance of a multi-part component to frame: with a configured azimuth, the instance on
+ * that side of the car (e.g. the front grille, not a rear vent); otherwise the one nearest the
+ * camera, so the view changes as little as possible.
+ */
+export function pickInstance(anchors: Box3[], carCentreWorld: Vector3, carMatrix: Matrix4, cameraPosition: Vector3, focus: ComponentFocus = {}) {
+  if (focus.azimuth !== undefined) {
+    const side = carDirection(focus.azimuth, 0, carMatrix);
+    const score = (b: Box3) => b.getCenter(new Vector3()).sub(carCentreWorld).dot(side);
+    return anchors.reduce((a, b) => (score(b) > score(a) ? b : a));
+  }
+  return anchors.reduce((a, b) => (b.distanceToPoint(cameraPosition) < a.distanceToPoint(cameraPosition) ? b : a));
+}

@@ -11,6 +11,8 @@ interface StudioLightingProps {
   mode: RefObject<number>;
   /** 0–1 while a component has focused light. */
   dim?: RefObject<number>;
+  /** Per-vehicle exposure multiplier (1 = preset exposure). */
+  exposure?: RefObject<number>;
   /** Rotates the rig into the scene's car frame (presets assume nose +X). */
   rotationY?: number;
   shadows?: boolean;
@@ -26,7 +28,7 @@ const at = (p: LightingPreset, key: DirKey | "overhead") => p[key];
  * a rear rim, plus a baked light-box environment for reflections (no network HDR). Modes differ
  * only in intensities, blended per frame — materials are never touched.
  */
-export default function StudioLighting({ mode, dim, rotationY = 0, shadows = false }: StudioLightingProps) {
+export default function StudioLighting({ mode, dim, exposure, rotationY = 0, shadows = false }: StudioLightingProps) {
   const hemi = useRef<HemisphereLight>(null);
   const overhead = useRef<SpotLight>(null);
   const dirs = useRef<Partial<Record<DirKey, DirectionalLight | null>>>({});
@@ -48,7 +50,7 @@ export default function StudioLighting({ mode, dim, rotationY = 0, shadows = fal
       if (light) light.intensity = mix(at(S, key).intensity, at(I, key).intensity, t) * k;
     }
     scene.environmentIntensity = mix(S.environment, I.environment, t) * k;
-    gl.toneMappingExposure = mix(S.exposure, I.exposure, t);
+    gl.toneMappingExposure = mix(S.exposure, I.exposure, t) * (exposure?.current ?? 1);
   });
 
   const S = SHOWROOM_LIGHTING;

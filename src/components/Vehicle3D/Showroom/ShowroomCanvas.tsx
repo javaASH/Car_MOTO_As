@@ -81,7 +81,7 @@ export default function ShowroomCanvas({ vehicles, root, reducedMotion, lowPower
       style={{ background: "transparent" }}
     >
       <RuntimeContext value={runtime}>
-        <StudioLighting mode={runtime.mode} dim={runtime.dim} />
+        <StudioLighting mode={runtime.mode} dim={runtime.dim} exposure={runtime.exposure} />
         <InspectionLighting reducedMotion={reducedMotion} />
         <StudioFloor reducedMotion={reducedMotion} />
         <ShowroomRig reference={reference} reducedMotion={reducedMotion} />

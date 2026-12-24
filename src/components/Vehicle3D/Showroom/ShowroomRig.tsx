@@ -6,7 +6,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { CameraControls, CameraControlsImpl } from "@react-three/drei";
 import { MathUtils, Vector3, type PerspectiveCamera } from "three";
 import { showroom, useShowroom } from "../showroomStore";
-import { componentPose, overviewPose, type Pose } from "../Camera/framing";
+import { componentPose, overviewPose, pickInstance, type Pose } from "../Camera/framing";
 import { REFERENCE_LENGTH, SILHOUETTE, useRuntime } from "./showroomContext";
 
 const { ACTION } = CameraControlsImpl;
@@ -110,6 +110,7 @@ export default function ShowroomRig({ reference, reducedMotion }: ShowroomRigPro
   useEffect(() => {
     const c = controls.current;
     if (!c) return;
+    if (!inspecting) runtime.spot.current = null;
     if (inspecting) {
       phase.current = "inspect";
       return;
@@ -128,7 +129,7 @@ export default function ShowroomRig({ reference, reducedMotion }: ShowroomRigPro
     // Never leave scrolling locked if the transition is interrupted.
     const timeout = window.setTimeout(finish, 2500);
     return () => window.clearTimeout(timeout);
-  }, [inspecting, reducedMotion]);
+  }, [inspecting, reducedMotion, runtime]);
 
   // Inspection poses: the car overview, or a component. Deferred one frame so the vehicle's
   // transform reflects the latest state (e.g. an arrival completed on entry).
@@ -144,11 +145,12 @@ export default function ShowroomRig({ reference, reducedMotion }: ShowroomRigPro
       let p: Pose;
       if (component) {
         const anchors = component.focus?.frame === "whole" ? [component.box.clone().applyMatrix4(m)] : component.anchors.map((a) => a.clone().applyMatrix4(m));
-        const from = camera.position;
-        const nearest = anchors.reduce((a, b) => (b.distanceToPoint(from) < a.distanceToPoint(from) ? b : a));
         const carCentre = v.prepared.box.clone().applyMatrix4(m).getCenter(new Vector3());
-        p = componentPose(nearest, carCentre, m, lensFor(camera), component.focus);
+        const instance = pickInstance(anchors, carCentre, m, camera.position, component.focus);
+        p = componentPose(instance, carCentre, m, lensFor(camera), component.focus);
+        runtime.spot.current = { anchor: instance, viewFrom: p.position.clone(), strength: (v.config.spotlight ?? 1) * (component.focus?.spotlight ?? 1) };
       } else {
+        runtime.spot.current = null;
         p = overviewPose(v.prepared.box, m, lensFor(camera), v.config.camera.azimuth, v.config.camera.polar);
       }
       void c.setLookAt(p.position.x, p.position.y, p.position.z, p.target.x, p.target.y, p.target.z, !reducedMotion);

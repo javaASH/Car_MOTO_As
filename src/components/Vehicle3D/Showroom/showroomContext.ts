@@ -2,6 +2,7 @@ import { createContext, use } from "react";
 import type { Group } from "three";
 import type { VehicleModelConfig } from "@/types/vehicleModel";
 import type { PreparedVehicle } from "../Models/prepareVehicle";
+import type { SpotTarget } from "../Lighting/ComponentSpotlight";
 
 /** Screen ↔ world mapping derived from the 2D stage each frame (written by the rig, read by vehicles). */
 export interface StageLayout {
@@ -31,6 +32,10 @@ export interface ShowroomRuntime {
   dim: { current: number };
   /** 0 = showroom lighting, 1 = inspection lighting, eased (owned by InspectionLighting). */
   mode: { current: number };
+  /** Component the dedicated spotlight lights (written by the camera rig alongside its focus pose). */
+  spot: { current: SpotTarget | null };
+  /** Exposure multiplier of the inspected vehicle (from its config), applied with the inspection preset. */
+  exposure: { current: number };
   /** Extra horizontal offset in px for the first vehicle's arrival (owned by a GSAP tween). */
   intro: { px: number };
 }
@@ -40,6 +45,8 @@ export const createRuntime = (): ShowroomRuntime => ({
   vehicles: new Map(),
   dim: { current: 0 },
   mode: { current: 0 },
+  spot: { current: null },
+  exposure: { current: 1 },
   intro: { px: 0 },
 });
 

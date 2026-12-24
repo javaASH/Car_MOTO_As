@@ -30,6 +30,8 @@ export interface ComponentFocus {
   elevation?: number;
   /** Scales the surrounding context in the close-up (1 = default; >1 shows more of the car). */
   context?: number;
+  /** Spotlight strength for this part (multiplies the vehicle's); >1 for dark chrome or black trim. */
+  spotlight?: number;
   /** "whole" frames every instance together (cabin, glass); default frames the instance nearest the camera. */
   frame?: "nearest" | "whole";
 }
@@ -52,6 +54,10 @@ export interface VehicleModelConfig {
   components: Partial<Record<VehicleComponentKey, VehicleComponent>>;
   /** Initial presentation angle (degrees). Azimuth 0 = front view, positive = towards the left side. */
   camera: { azimuth: number; polar: number };
+  /** Inspection exposure multiplier (default 1); lower for white paint so highlights keep detail. */
+  exposure?: number;
+  /** Component-spotlight strength multiplier (default 1); lower for bright paint to avoid clipping. */
+  spotlight?: number;
   /** Known model limitations, kept with the config so they are not mistaken for bugs. */
   limitations?: readonly string[];
 }

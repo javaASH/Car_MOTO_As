@@ -151,6 +151,9 @@ export const vehicleModels: Readonly<Record<string, VehicleModelConfig>> = {
         nodes: ["etk_caliper_F_ttsport", "etk_caliper_F_ttsport.001", "etk_caliper_R_ttsport", "etk_caliper_R_ttsport.001"],
       },
     },
+    // White paint: a gentler beam still doubles the light on the part without clipping.
+    spotlight: 0.68,
+    exposure: 0.72,
     camera: { azimuth: 38, polar: 76 },
     limitations: [
       "Bonnet, doors and rear wing are part of the body mesh.",

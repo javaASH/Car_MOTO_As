@@ -48,5 +48,5 @@ export const INSPECTION_LIGHTING: LightingPreset = {
   exposure: 1.0,
 };
 
-/** How much the studio steps back while a component has its own focused light (0–1). */
-export const FOCUS_DIM = 0.15;
+/** How much the studio steps back while a component is focused. 0: the studio stays fully on; the dedicated component spotlight provides the emphasis. */
+export const FOCUS_DIM = 0;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { AdaptiveDpr } from "@react-three/drei";
 import { ACESFilmicToneMapping, Vector3 } from "three";
@@ -8,6 +8,7 @@ import type { VehicleComponentKey, VehicleModelConfig } from "@/types/vehicleMod
 import VehicleModel from "../Models/VehicleModel";
 import type { PreparedVehicle } from "../Models/prepareVehicle";
 import StudioLighting from "../Lighting/StudioLighting";
+import ComponentSpotlight, { type SpotTarget } from "../Lighting/ComponentSpotlight";
 
 /** The overlay viewer always uses the inspection preset (models face +Z here, hence the rig rotation). */
 const INSPECTION_MODE = { current: 1 };
@@ -29,6 +30,8 @@ interface VehicleCanvasProps {
 /** One scene for every vehicle: the vehicle-specific parts come from `config`. */
 export default function VehicleCanvas({ url, config, mode, resetToken, focus, onFocus, onPrepared, reducedMotion, lowPower }: VehicleCanvasProps) {
   // Tagged with its URL so a vehicle switch never frames the new car with the old car's bounds.
+  const exposure = useMemo(() => ({ current: config.exposure ?? 1 }), [config.exposure]);
+  const spot = useRef<SpotTarget | null>(null);
   const [ready, setReady] = useState<{ url: string; vehicle: PreparedVehicle } | null>(null);
   const vehicle = ready?.url === url ? ready.vehicle : null;
 
@@ -50,9 +53,10 @@ export default function VehicleCanvas({ url, config, mode, resetToken, focus, on
       ? {
           anchors: (component.focus?.frame === "whole" ? [component.box] : component.anchors).map((a) => a.clone().translate(new Vector3(0, PLINTH_HEIGHT, 0))),
           config: component.focus,
+          spotlight: config.spotlight,
         }
       : null;
-  }, [focus, vehicle]);
+  }, [focus, vehicle, config.spotlight]);
   const size = vehicle?.box.getSize(new Vector3()) ?? new Vector3(2, 1.3, 4.6);
 
   return (
@@ -64,7 +68,7 @@ export default function VehicleCanvas({ url, config, mode, resetToken, focus, on
     >
       <color attach="background" args={["#090a0b"]} />
       <fog attach="fog" args={["#090a0b", 14, 30]} />
-      <StudioLighting mode={INSPECTION_MODE} rotationY={-Math.PI / 2} shadows={!lowPower} />
+      <StudioLighting mode={INSPECTION_MODE} exposure={exposure} rotationY={-Math.PI / 2} shadows={!lowPower} />
 
       <Suspense fallback={null}>
         <VehicleModel
@@ -89,7 +93,9 @@ export default function VehicleCanvas({ url, config, mode, resetToken, focus, on
         azimuth={config.camera.azimuth}
         polar={config.camera.polar}
         reducedMotion={reducedMotion}
+        spot={spot}
       />
+      <ComponentSpotlight target={spot} reducedMotion={reducedMotion} />
       <AdaptiveDpr pixelated={false} />
     </Canvas>
   );

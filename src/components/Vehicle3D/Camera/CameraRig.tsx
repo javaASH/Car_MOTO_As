@@ -1,11 +1,13 @@
 "use client";
+/* eslint-disable react-hooks/immutability -- writes the shared spotlight target ref for the render loop, by design (R3F). */
 
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { CameraControls, CameraControlsImpl } from "@react-three/drei";
 import { Box3, MathUtils, Matrix4, PerspectiveCamera, Vector3 } from "three";
 import type { ComponentFocus } from "@/types/vehicleModel";
-import { componentPose } from "./framing";
+import { componentPose, pickInstance } from "./framing";
+import type { SpotTarget } from "../Lighting/ComponentSpotlight";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -18,10 +20,12 @@ interface CameraRigProps {
   /** Changing this value returns the camera to the current mode's preset. */
   resetToken: number;
   /** Instances of a component to frame (the one nearest the camera is used), or null for the whole car. */
-  focus: { anchors: Box3[]; config?: ComponentFocus } | null;
+  focus: { anchors: Box3[]; config?: ComponentFocus; spotlight?: number } | null;
   azimuth: number;
   polar: number;
   reducedMotion: boolean;
+  /** Receives the framed part for the dedicated component spotlight (null when none). */
+  spot?: { current: SpotTarget | null };
 }
 
 const deg = MathUtils.degToRad;
@@ -44,7 +48,7 @@ function fitDistance(box: Box3, camera: PerspectiveCamera, azimuth: number) {
  * leave the frame or be viewed from under the floor. Showroom mode turns slowly; inspect mode
  * enables zoom and component framing.
  */
-export default function CameraRig({ box, mode, resetToken, focus, azimuth, polar, reducedMotion }: CameraRigProps) {
+export default function CameraRig({ box, mode, resetToken, focus, azimuth, polar, reducedMotion, spot }: CameraRigProps) {
   const controls = useRef<CameraControlsImpl>(null);
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const aspect = useThree((s) => s.size.width / s.size.height);
@@ -76,12 +80,16 @@ export default function CameraRig({ box, mode, resetToken, focus, azimuth, polar
   // Frame a single component instance (the one nearest the camera), same framing as the homepage.
   useEffect(() => {
     const c = controls.current;
-    if (!c || !box || !focus?.anchors.length) return;
-    const from = camera.position;
-    const nearest = focus.anchors.reduce((a, b) => (b.distanceToPoint(from) < a.distanceToPoint(from) ? b : a));
-    const p = componentPose(nearest, box.getCenter(new Vector3()), new Matrix4(), { fov: camera.fov, aspect: camera.aspect, uiFraction: OVERLAY_UI }, focus.config);
+    if (!c || !box || !focus?.anchors.length) {
+      if (spot) spot.current = null;
+      return;
+    }
+    const centre = box.getCenter(new Vector3());
+    const instance = pickInstance(focus.anchors, centre, new Matrix4(), camera.position, focus.config);
+    const p = componentPose(instance, centre, new Matrix4(), { fov: camera.fov, aspect: camera.aspect, uiFraction: OVERLAY_UI }, focus.config);
+    if (spot) spot.current = { anchor: instance, viewFrom: p.position.clone(), strength: (focus.spotlight ?? 1) * (focus.config?.spotlight ?? 1) };
     void c.setLookAt(p.position.x, p.position.y, p.position.z, p.target.x, p.target.y, p.target.z, !reducedMotion);
-  }, [focus, box, reducedMotion, camera]);
+  }, [focus, box, reducedMotion, camera, spot]);
 
   // Slow turntable in showroom mode while the user is not interacting.
   useFrame((_, delta) => {
