@@ -1,0 +1,134 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--color-obsidian);
+  touch-action: pan-y;
+  animation: fade 0.4s var(--ease-cinematic);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.position {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.close {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line-strong);
+  transition: border-color 0.4s var(--ease-cinematic);
+}
+
+.close:hover {
+  border-color: var(--accent);
+}
+
+.close span::before,
+.close span::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1rem;
+  height: 1px;
+  background: var(--fg);
+}
+
+.close span::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.close span::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 0;
+  margin: clamp(1rem, 3vw, 2.5rem) clamp(1rem, 7vw, 7rem) clamp(1rem, 2vw, 1.5rem);
+}
+
+.image {
+  object-fit: contain;
+}
+
+
+.frame {
+  position: relative;
+  min-height: 0;
+}
+
+.missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--fg-muted);
+}
+
+.caption {
+  padding-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  width: 3rem;
+  height: 3rem;
+  transform: translateY(-50%);
+  font-size: 1.1rem;
+  color: var(--fg);
+  border: 1px solid var(--line-strong);
+  background: rgba(9, 10, 11, 0.6);
+  transition: border-color 0.4s var(--ease-cinematic);
+}
+
+.nav:hover {
+  border-color: var(--accent);
+}
+
+.prev {
+  left: clamp(0.5rem, 2vw, 2rem);
+}
+
+.next {
+  right: clamp(0.5rem, 2vw, 2rem);
+}
+
+@media (max-width: 767px) {
+  .nav {
+    top: auto;
+    bottom: 1rem;
+    transform: none;
+  }
+
+  .stage {
+    margin-bottom: 5rem;
+  }
+}

@@ -15,6 +15,7 @@ export const mercedesAmgGtBlackSeries: VehicleDefinition = {
     brand: "Mercedes-Benz",
     model: "AMG GT Black Series",
     category: "Track-focused supercar",
+    segment: "supercar",
     tagline: "Power in its purest form",
   },
   specs: {

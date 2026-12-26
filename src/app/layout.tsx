@@ -33,6 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // Smooth in-page scrolling stays; Next.js disables it during route transitions.
+      data-scroll-behavior="smooth"
       className={`${archivo.variable} ${geistSans.variable} ${geistMono.variable}`}
     >
       <body>

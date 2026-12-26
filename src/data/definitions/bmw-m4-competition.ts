@@ -12,6 +12,7 @@ export const bmwM4Competition: VehicleDefinition = {
     brand: "BMW",
     model: "M4 Competition",
     category: "High-performance coupé",
+    segment: "coupe",
     tagline: "Precision, uncompromised",
   },
   specs: {

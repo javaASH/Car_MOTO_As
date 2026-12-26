@@ -3,8 +3,7 @@
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useProgress } from "@react-three/drei";
 import type { Vehicle } from "@/types/vehicle";
-import type { VehicleComponentKey } from "@/types/vehicleModel";
-import { getVehicleModel } from "@/data/vehicleModels";
+import type { VehicleComponentKey, VehicleModelConfig } from "@/types/vehicleModel";
 import VehicleCanvas, { type ViewMode } from "./Viewer/VehicleCanvas";
 import VehicleModel from "./Models/VehicleModel";
 import type { PreparedVehicle } from "./Models/prepareVehicle";
@@ -13,6 +12,8 @@ import styles from "./VehicleInspector.module.css";
 
 export interface VehicleInspectorProps {
   vehicles: readonly Vehicle[];
+  /** Resolved 3D configs by vehicle id (from the server; no registry import in this chunk). */
+  models: Readonly<Record<string, VehicleModelConfig>>;
   initialId: string;
   onClose: () => void;
 }
@@ -62,8 +63,8 @@ function LoadingIndicator({ ready }: { ready: boolean }) {
 }
 
 /** Full-screen 3D inspection of one vehicle at a time, using the shared viewer. */
-export default function VehicleInspector({ vehicles, initialId, onClose }: VehicleInspectorProps) {
-  const available = vehicles.filter((v) => v.model3DPath && getVehicleModel(v.id));
+export default function VehicleInspector({ vehicles, models, initialId, onClose }: VehicleInspectorProps) {
+  const available = vehicles.filter((v) => v.model3DPath && models[v.id]);
   const [index, setIndex] = useState(() => Math.max(0, available.findIndex((v) => v.id === initialId)));
   const [mode, setMode] = useState<ViewMode>("showroom");
   const [resetToken, setResetToken] = useState(0);
@@ -79,7 +80,7 @@ export default function VehicleInspector({ vehicles, initialId, onClose }: Vehic
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const vehicle = available[index];
-  const config = vehicle ? getVehicleModel(vehicle.id) : undefined;
+  const config = vehicle ? models[vehicle.id] : undefined;
   const url = vehicle?.model3DPath;
   const components = prepared?.id === vehicle?.id ? prepared.vehicle.components : [];
 

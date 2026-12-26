@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { NavItem } from "@/data/navigation";
 import styles from "./MenuToggle.module.css";
 
@@ -63,7 +64,7 @@ export default function MenuToggle({ items }: MenuToggleProps) {
           <ol className={styles.list}>
             {items.map((item, index) => (
               <li key={item.href}>
-                <a
+                <Link
                   ref={index === 0 ? firstLinkRef : undefined}
                   href={item.href}
                   className={styles.link}
@@ -73,7 +74,7 @@ export default function MenuToggle({ items }: MenuToggleProps) {
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ol>

@@ -3,7 +3,7 @@ export interface NavItem {
   href: string;
 }
 export const primaryNav: readonly NavItem[] = [
-  { label: "Collection", href: "#collection" },
+  { label: "Collection", href: "/collection" },
   { label: "Engineering", href: "#engineering" },
   { label: "Configurator", href: "#configurator" },
 ];

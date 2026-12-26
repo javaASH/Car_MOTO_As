@@ -1,0 +1,328 @@
+/* ---- Hero ------------------------------------------------------------- */
+
+.hero {
+  display: grid;
+  gap: clamp(1.5rem, 3vh, 2.5rem);
+  padding-top: calc(var(--nav-height) + clamp(1.5rem, 4vh, 3rem));
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.back {
+  color: var(--fg);
+  transition: color 0.4s var(--ease-cinematic);
+}
+
+.back:hover {
+  color: var(--accent);
+}
+
+.crumbSep {
+  color: var(--accent);
+}
+
+.heroText {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.heroTitle {
+  display: grid;
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.heroBrand {
+  font-stretch: 118%;
+  font-size: clamp(1rem, 1.6vw, 1.5rem);
+  letter-spacing: 0.3em;
+  color: var(--fg-muted);
+  margin-bottom: 0.6rem;
+}
+
+.heroModel {
+  font-stretch: 125%;
+  font-size: clamp(2.5rem, 7.5vw, 7rem);
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  color: var(--fg-muted);
+}
+
+.heroMedia {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  margin-inline: calc(var(--gutter) * -1);
+  background:
+    radial-gradient(ellipse 60% 30% at 50% 84%, rgba(184, 189, 195, 0.14), transparent 70%),
+    linear-gradient(180deg, var(--color-obsidian), var(--color-carbon) 70%, var(--color-obsidian));
+  border-block: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.heroImage {
+  animation: arrive 1.4s var(--ease-cinematic) both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5%);
+  }
+}
+
+.heroContain {
+  object-fit: contain;
+  padding: 5% 8% 4%;
+}
+
+.heroCover {
+  object-fit: cover;
+}
+
+.heroFallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.note {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(197, 164, 109, 0.8);
+}
+
+/* ---- Sections --------------------------------------------------------- */
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
+  gap: 1.5rem clamp(2rem, 5vw, 6rem);
+  padding-block: clamp(3rem, 8vh, 6rem);
+  border-top: 1px solid var(--line);
+}
+
+.sectionHead {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.sectionBody {
+  min-width: 0;
+}
+
+.intro {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 60ch;
+  padding-block: clamp(2.5rem, 6vh, 4.5rem);
+}
+
+.introCategory {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  line-height: 1.3;
+}
+
+.introText {
+  color: var(--fg-muted);
+  line-height: 1.7;
+}
+
+/* ---- Specifications --------------------------------------------------- */
+
+.specs {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.specList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.specList > div {
+  padding: 1.25rem 1.5rem 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.specWide {
+  grid-column: span 3;
+}
+
+.specList dt {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.specList dd {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-size: clamp(1.125rem, 1.8vw, 1.75rem);
+  letter-spacing: 0.02em;
+}
+
+.specNote {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(184, 189, 195, 0.65);
+}
+
+/* ---- Colours ---------------------------------------------------------- */
+
+.colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem 2rem;
+  list-style: none;
+}
+
+.color {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.swatch {
+  flex: none;
+  width: 2.75rem;
+  height: 1.25rem;
+  border: 1px solid var(--line-strong);
+}
+
+.colorName {
+  font-size: 0.9375rem;
+}
+
+/* ---- Inspection ------------------------------------------------------- */
+
+.inspect {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  max-width: 52ch;
+}
+
+.inspectText {
+  color: var(--fg-muted);
+  line-height: 1.7;
+}
+
+/* ---- Related ---------------------------------------------------------- */
+
+.related {
+  display: grid;
+  gap: 2rem;
+}
+
+.relatedGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 2.5rem clamp(1.5rem, 3vw, 2.5rem);
+  list-style: none;
+}
+
+.allLink {
+  justify-self: start;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.allLink:hover {
+  color: var(--fg);
+}
+
+/* ---- Responsive ------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .section {
+    grid-template-columns: 1fr;
+  }
+
+  .specList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .specWide {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 767px) {
+  .heroMedia {
+    aspect-ratio: 4 / 3;
+  }
+
+  .heroContain {
+    padding: 10% 4% 8%;
+  }
+
+  .note {
+    left: var(--gutter);
+    right: auto;
+  }
+
+  .specList {
+    grid-template-columns: 1fr;
+  }
+
+  .specWide {
+    grid-column: auto;
+  }
+}

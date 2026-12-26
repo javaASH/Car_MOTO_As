@@ -1,6 +1,7 @@
-import type { VehicleDefinition } from "@/types/vehicle";
+import type { VehicleDefinition, VehicleImage } from "@/types/vehicle";
 import type { ComponentEntry, MeshSelector } from "@/types/vehicleModel";
 import { isComponentKey } from "./componentCatalogue";
+import { isVehicleSegment } from "./segments";
 
 /**
  * Configuration checks for the vehicle registry and the curated showroom. They run when the data
@@ -32,9 +33,37 @@ function checkComponent(entry: ComponentEntry, where: string, errors: string[]) 
   if (entry.label !== undefined && !text(entry.label)) errors.push(`${where}: label is empty`);
 }
 
+/** Every image needs a public path, real dimensions and alt text; one file is not listed twice per vehicle. */
+function checkMedia(v: VehicleDefinition, at: string, errors: string[]) {
+  const { hero, thumbnail, gallery } = v.media ?? {};
+  const images: [string, VehicleImage | undefined][] = [
+    ["media.hero", hero],
+    ["media.thumbnail", thumbnail],
+    ...(["exterior", "interior", "detail"] as const).flatMap((k) => (gallery?.[k] ?? []).map((img, i): [string, VehicleImage] => [`media.gallery.${k}[${i}]`, img])),
+  ];
+  const gallerySrcs = new Set<string>();
+  for (const [where, img] of images) {
+    if (!img) continue;
+    if (!text(img.src) || !img.src.startsWith("/")) errors.push(`${at}: ${where}.src must be a path in public/ (starting with "/")`);
+    if (!(finite(img.width) && img.width > 0 && finite(img.height) && img.height > 0)) errors.push(`${at}: ${where} needs its pixel width and height`);
+    if (!text(img.alt)) errors.push(`${at}: ${where} needs alt text`);
+    if (where.startsWith("media.gallery")) {
+      if (gallerySrcs.has(img.src)) errors.push(`${at}: ${where} repeats ${img.src}`);
+      gallerySrcs.add(img.src);
+    }
+  }
+}
+
 export function validateVehicles(vehicles: readonly VehicleDefinition[]): string[] {
   const errors: string[] = [];
   const seen = new Set<string>();
+  const ids = new Set(vehicles.map((v) => v.id));
+  for (const v of vehicles) {
+    for (const r of v.related ?? []) {
+      if (r === v.id) errors.push(`vehicle "${v.id}": related lists itself`);
+      else if (!ids.has(r)) errors.push(`vehicle "${v.id}": related "${r}" is not a registered vehicle`);
+    }
+  }
   for (const v of vehicles) {
     const at = `vehicle "${v.id}"`;
     if (!ID.test(v.id)) errors.push(`${at}: id must be lowercase kebab-case`);
@@ -47,8 +76,12 @@ export function validateVehicles(vehicles: readonly VehicleDefinition[]): string
       if (!(finite(v.specs?.[field]) && v.specs[field] > 0)) errors.push(`${at}: specs.${field} must be > 0`);
     }
     const hero = v.media?.hero;
-    if (!hero || !text(hero.src) || !(hero.width > 0 && hero.height > 0) || !text(hero.alt)) errors.push(`${at}: media.hero needs src, size and alt text`);
+    if (!hero) errors.push(`${at}: media.hero is required`);
     if (hero?.groundLine !== undefined && !(hero.groundLine > 0 && hero.groundLine <= 1)) errors.push(`${at}: media.hero.groundLine must be within 0…1`);
+    checkMedia(v, at, errors);
+    if (v.identity?.segment !== undefined && !isVehicleSegment(v.identity.segment)) errors.push(`${at}: identity.segment "${v.identity.segment}" is not in the segment catalogue`);
+    if (v.identity?.year !== undefined && !(Number.isInteger(v.identity.year) && v.identity.year > 1885)) errors.push(`${at}: identity.year must be a model year`);
+    if (v.identity?.description !== undefined && !text(v.identity.description)) errors.push(`${at}: identity.description is empty`);
 
     const m = v.model3D;
     if (!m) continue;

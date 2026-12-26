@@ -121,3 +121,10 @@
   opacity: 0;
   visibility: hidden;
 }
+
+/* Content pages (collection, vehicle pages): pinned, with a quiet obsidian backdrop. */
+.solid {
+  position: fixed;
+  background: rgba(9, 10, 11, 0.86);
+  backdrop-filter: blur(14px);
+}

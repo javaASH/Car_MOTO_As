@@ -1,3 +1,4 @@
+import type { VehicleSegment } from "@/data/segments";
 import type { VehicleModel3D } from "./vehicleModel";
 
 export type DataStatus = "verified" | "unverified" | "placeholder";
@@ -34,9 +35,14 @@ export type PublicationStatus = "published" | "draft";
 export interface VehicleIdentity {
   brand: string;
   model: string;
+  /** Free editorial text shown on cards and pages ("Track-focused sports car"). */
   category: string;
+  /** Controlled class used for collection filtering (`src/data/segments.ts`). */
+  segment?: VehicleSegment;
   tagline: string;
   year?: number;
+  /** Optional editorial paragraph for the vehicle page. Never generated. */
+  description?: string;
 }
 
 export interface VehicleSpecs {
@@ -51,8 +57,13 @@ export interface VehicleSpecs {
   status: DataStatus;
 }
 
+/**
+ * Photography for a vehicle. Paths are files in `public/` (checked at build). Gallery images are
+ * shown in the order listed; each needs real dimensions (no layout shift) and meaningful alt text.
+ */
 export interface VehicleMedia {
   hero: VehicleImage;
+  /** Collection card image (defaults to the hero). */
   thumbnail?: VehicleImage;
   gallery?: {
     exterior?: readonly VehicleImage[];
@@ -77,6 +88,8 @@ export interface VehicleDefinition {
   colors: readonly VehicleColor[];
   media: VehicleMedia;
   model3D?: VehicleModel3D;
+  /** Hand-picked related vehicles (ids); otherwise related vehicles are derived (brand, then class). */
+  related?: readonly string[];
 }
 
 /** Flat vehicle shape used by the existing homepage components (produced by `toLegacyVehicle`). */

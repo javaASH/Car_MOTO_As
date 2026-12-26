@@ -1,0 +1,101 @@
+.gallery {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  padding: 0.85rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  border-bottom: 1px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.4s var(--ease-cinematic), border-color 0.4s var(--ease-cinematic);
+}
+
+.tab:hover {
+  color: var(--fg);
+}
+
+.tab[aria-pressed="true"] {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+
+.tabCount {
+  margin-left: 0.4rem;
+  color: var(--accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1vw, 1rem);
+  list-style: none;
+}
+
+.lead {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-carbon);
+}
+
+.thumb:focus-visible {
+  outline-offset: 2px;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s var(--ease-cinematic), opacity 0.6s var(--ease-cinematic);
+}
+
+.thumb:hover .image,
+.thumb:focus-visible .image {
+  transform: scale(1.03);
+}
+
+.more {
+  justify-self: start;
+  padding-block: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lead {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb:hover .image,
+  .thumb:focus-visible .image {
+    transform: none;
+  }
+}

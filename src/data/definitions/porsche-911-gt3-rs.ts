@@ -9,6 +9,7 @@ export const porsche911Gt3Rs: VehicleDefinition = {
     brand: "Porsche",
     model: "911 GT3 RS",
     category: "Track-focused sports car",
+    segment: "sports-car",
     tagline: "The art of performance",
   },
   specs: {

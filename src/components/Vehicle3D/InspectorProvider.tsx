@@ -3,6 +3,7 @@
 import { createContext, use, useCallback, useMemo, useState, useTransition, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import type { Vehicle } from "@/types/vehicle";
+import type { VehicleModelConfig } from "@/types/vehicleModel";
 import { showroom } from "./showroomStore";
 
 // Three.js and the models load only when a visitor opens the 3D view (or shows intent to).
@@ -25,10 +26,12 @@ export function useInspector() {
 
 interface InspectorProviderProps {
   vehicles: readonly Vehicle[];
+  /** Resolved 3D configs for these vehicles, passed from the server: only what this page offers. */
+  models: Readonly<Record<string, VehicleModelConfig>>;
   children: ReactNode;
 }
 
-export default function InspectorProvider({ vehicles, children }: InspectorProviderProps) {
+export default function InspectorProvider({ vehicles, models, children }: InspectorProviderProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -49,7 +52,7 @@ export default function InspectorProvider({ vehicles, children }: InspectorProvi
   return (
     <InspectorContext value={value}>
       {children}
-      {openId && <VehicleInspector vehicles={vehicles} initialId={openId} onClose={close} />}
+      {openId && <VehicleInspector vehicles={vehicles} models={models} initialId={openId} onClose={close} />}
     </InspectorContext>
   );
 }
