@@ -1,11 +1,11 @@
 "use client";
 
-import { useLayoutEffect, useMemo } from "react";
+import { use, useEffect, useLayoutEffect, useMemo } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
-import type { Mesh, MeshPhysicalMaterial } from "three";
+import type { Mesh } from "three";
 import type { VehicleComponentKey, VehicleModelConfig } from "@/types/vehicleModel";
 import { prepareVehicle, type PreparedVehicle } from "./prepareVehicle";
+import { applyLowPowerMaterials, instantiate, modelCache } from "./modelCache";
 
 interface VehicleModelProps {
   url: string;
@@ -19,28 +19,27 @@ interface VehicleModelProps {
   onPick?: (component: VehicleComponentKey | null) => void;
 }
 
-/** Geometry is meshopt-compressed (decoder bundled, no CDN); Draco is not used. */
-const useVehicleGLTF = (url: string) => useGLTF(url, false, true);
-
+/**
+ * Renders one vehicle through the shared model cache: suspends until the model is loaded, clones
+ * an independent instance for this viewer, prepares it (grounding, wheel pivots, components) and
+ * holds a cache reference while mounted. Unmounting releases the reference; the cache decides
+ * when the shared resources can be disposed.
+ */
 export default function VehicleModel({ url, config, lowPower, baseY = 0, onReady, onPick }: VehicleModelProps) {
-  const { scene } = useVehicleGLTF(url);
-  const prepared = useMemo(() => prepareVehicle(scene, config), [scene, config]);
+  const gltf = use(modelCache.load(url));
+  // One instance per mounted viewer (cloning creates plain objects only — no GPU resources).
+  const instance = useMemo(() => instantiate(gltf), [gltf]);
+  const prepared = useMemo(() => prepareVehicle(instance, config), [instance, config]);
+
+  useEffect(() => modelCache.acquire(url), [url]);
 
   useLayoutEffect(() => {
-    scene.traverse((o) => {
-      const mesh = o as Mesh;
-      if (!mesh.isMesh) return;
-      mesh.castShadow = true;
-      for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
-        const mat = m as MeshPhysicalMaterial;
-        if (mat.userData.authoredTransmission === undefined) mat.userData.authoredTransmission = mat.transmission ?? 0;
-        if (mat.userData.authoredTransmission > 0) {
-          mat.transmission = lowPower ? 0 : mat.userData.authoredTransmission;
-          mat.needsUpdate = true;
-        }
-      }
+    instance.traverse((o) => {
+      if ((o as Mesh).isMesh) o.castShadow = true;
     });
-  }, [scene, lowPower]);
+  }, [instance]);
+
+  useLayoutEffect(() => (lowPower ? applyLowPowerMaterials(instance) : undefined), [instance, lowPower]);
 
   useLayoutEffect(() => {
     onReady(prepared);
@@ -56,10 +55,11 @@ export default function VehicleModel({ url, config, lowPower, baseY = 0, onReady
 
   return (
     <group position-y={baseY} onClick={handleClick}>
-      <primitive object={scene} />
+      {/* dispose={null}: the instance shares the cache's resources; the cache disposes them. */}
+      <primitive object={instance} dispose={null} />
     </group>
   );
 }
 
-VehicleModel.preload = (url: string) => useGLTF.preload(url, false, true);
-VehicleModel.clear = (url: string) => useGLTF.clear(url);
+VehicleModel.preload = (url: string) => modelCache.preload(url);
+VehicleModel.retry = (url: string) => modelCache.retry(url);

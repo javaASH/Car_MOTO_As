@@ -6,6 +6,7 @@ import { AdaptiveDpr } from "@react-three/drei";
 import { ACESFilmicToneMapping, Vector3 } from "three";
 import type { VehicleComponentKey, VehicleModelConfig } from "@/types/vehicleModel";
 import VehicleModel from "../Models/VehicleModel";
+import ModelGate from "../Models/ModelGate";
 import type { PreparedVehicle } from "../Models/prepareVehicle";
 import StudioLighting from "../Lighting/StudioLighting";
 import ComponentSpotlight, { type SpotTarget } from "../Lighting/ComponentSpotlight";
@@ -23,12 +24,14 @@ interface VehicleCanvasProps {
   focus: VehicleComponentKey | null;
   onFocus: (key: VehicleComponentKey) => void;
   onPrepared: (vehicle: PreparedVehicle) => void;
+  /** The model failed to load (reported instead of thrown; the viewer shows its own message). */
+  onLoadError: (message: string) => void;
   reducedMotion: boolean;
   lowPower: boolean;
 }
 
 /** One scene for every vehicle: the vehicle-specific parts come from `config`. */
-export default function VehicleCanvas({ url, config, mode, resetToken, focus, onFocus, onPrepared, reducedMotion, lowPower }: VehicleCanvasProps) {
+export default function VehicleCanvas({ url, config, mode, resetToken, focus, onFocus, onPrepared, onLoadError, reducedMotion, lowPower }: VehicleCanvasProps) {
   // Tagged with its URL so a vehicle switch never frames the new car with the old car's bounds.
   const exposure = useMemo(() => ({ current: config.exposure ?? 1 }), [config.exposure]);
   const spot = useRef<SpotTarget | null>(null);
@@ -71,17 +74,19 @@ export default function VehicleCanvas({ url, config, mode, resetToken, focus, on
       <StudioLighting mode={INSPECTION_MODE} exposure={exposure} rotationY={-Math.PI / 2} shadows={!lowPower} />
 
       <Suspense fallback={null}>
-        <VehicleModel
-          key={url}
-          url={url}
-          config={config}
-          lowPower={lowPower}
-          baseY={PLINTH_HEIGHT}
-          onReady={handleReady}
-          onPick={(key) => {
-            if (key) onFocus(key);
-          }}
-        />
+        <ModelGate key={url} url={url} onError={onLoadError}>
+          <VehicleModel
+            key={url}
+            url={url}
+            config={config}
+            lowPower={lowPower}
+            baseY={PLINTH_HEIGHT}
+            onReady={handleReady}
+            onPick={(key) => {
+              if (key) onFocus(key);
+            }}
+          />
+        </ModelGate>
         {vehicle && <ShowroomFloor width={size.x} length={size.z} shadowResolution={lowPower ? 512 : 1024} />}
       </Suspense>
 

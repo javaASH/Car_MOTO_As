@@ -17,10 +17,17 @@ export interface VehicleInspectorProps {
   onClose: () => void;
 }
 
-class ViewerErrorBoundary extends Component<{ fallback: (error: Error) => ReactNode; children: ReactNode }, { error: Error | null }> {
-  state = { error: null as Error | null };
+/** Catches unexpected viewer errors; resets when the vehicle changes (`resetKey`). Load failures are reported, not thrown. */
+class ViewerErrorBoundary extends Component<
+  { fallback: (error: Error) => ReactNode; resetKey: string; children: ReactNode },
+  { error: Error | null; key: string }
+> {
+  state = { error: null as Error | null, key: this.props.resetKey };
   static getDerivedStateFromError(error: Error) {
     return { error };
+  }
+  static getDerivedStateFromProps(props: { resetKey: string }, state: { key: string }) {
+    return props.resetKey !== state.key ? { error: null, key: props.resetKey } : null;
   }
   render() {
     return this.state.error ? this.props.fallback(this.state.error) : this.props.children;
@@ -38,13 +45,14 @@ function detectWebGL() {
   }
 }
 
-function LoadingIndicator() {
+/** Download progress (asset loading), then a short "preparing" state until the vehicle is ready. */
+function LoadingIndicator({ ready }: { ready: boolean }) {
   const { active, progress } = useProgress();
-  if (!active) return null;
-  const value = Math.round(progress);
+  if (ready && !active) return null;
+  const value = active ? Math.round(progress) : 100;
   return (
     <div className={styles.loading} role="status">
-      <span className={styles.loadingLabel}>Preparing vehicle</span>
+      <span className={styles.loadingLabel}>{active ? "Loading vehicle" : "Preparing vehicle"}</span>
       <span className={styles.loadingTrack} aria-hidden="true">
         <span className={styles.loadingBar} style={{ transform: `scaleX(${value / 100})` }} />
       </span>
@@ -62,6 +70,7 @@ export default function VehicleInspector({ vehicles, initialId, onClose }: Vehic
   const [focus, setFocus] = useState<VehicleComponentKey | null>(null);
   const [prepared, setPrepared] = useState<{ id: string; vehicle: PreparedVehicle } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [loadError, setLoadError] = useState<{ url: string; message: string } | null>(null);
   const [webgl] = useState(detectWebGL);
   const [reducedMotion] = useState(() => media("(prefers-reduced-motion: reduce)"));
   const [lowPower] = useState(
@@ -112,10 +121,26 @@ export default function VehicleInspector({ vehicles, initialId, onClose }: Vehic
     setMode("showroom");
   };
 
+  const handleLoadError = useCallback((message: string) => {
+    if (url) setLoadError({ url, message });
+  }, [url]);
+
   const retry = () => {
-    if (url) VehicleModel.clear(url);
+    if (url) VehicleModel.retry(url);
+    setLoadError(null);
     setAttempt((a) => a + 1);
   };
+
+  const failure = (message: string) => (
+    <div className={styles.message} role="alert">
+      <p>The vehicle could not be loaded.</p>
+      <p className={styles.messageHint}>{message}</p>
+      <button type="button" className={styles.action} onClick={retry}>
+        Retry
+      </button>
+    </div>
+  );
+  const loadFailed = loadError && loadError.url === url ? loadError.message : null;
 
   return (
     <div className={styles.inspector} role="dialog" aria-modal="true" aria-labelledby="inspector-title" data-viewer>
@@ -126,17 +151,12 @@ export default function VehicleInspector({ vehicles, initialId, onClose }: Vehic
             <p className={styles.messageHint}>Your browser does not support WebGL, or this vehicle has no 3D model yet.</p>
           </div>
         ) : (
+          // One canvas for the whole session: switching vehicles swaps the model, not the renderer.
+          // Only a retry remounts it.
           <ViewerErrorBoundary
-            key={`${url}-${attempt}`}
-            fallback={(error) => (
-              <div className={styles.message} role="alert">
-                <p>The vehicle could not be loaded.</p>
-                <p className={styles.messageHint}>{error.message}</p>
-                <button type="button" className={styles.action} onClick={retry}>
-                  Retry
-                </button>
-              </div>
-            )}
+            key={attempt}
+            resetKey={url}
+            fallback={(error) => failure(error.message)}
           >
             <VehicleCanvas
               url={url}
@@ -146,10 +166,11 @@ export default function VehicleInspector({ vehicles, initialId, onClose }: Vehic
               focus={focus}
               onFocus={selectComponent}
               onPrepared={handlePrepared}
+              onLoadError={handleLoadError}
               reducedMotion={reducedMotion}
               lowPower={lowPower}
             />
-            <LoadingIndicator />
+            {loadFailed ? failure(loadFailed) : <LoadingIndicator ready={prepared?.id === vehicle.id} />}
           </ViewerErrorBoundary>
         )}
       </div>

@@ -37,7 +37,8 @@ export interface ShowroomRuntime {
   /** Exposure multiplier of the inspected vehicle (from its config), applied with the inspection preset. */
   exposure: { current: number };
   /** Extra horizontal offset in px for the first vehicle's arrival (owned by a GSAP tween). */
-  intro: { px: number };
+  /** `played`: the arrival runs once per canvas — not again when the first vehicle remounts. */
+  intro: { px: number; played: boolean };
 }
 
 export const createRuntime = (): ShowroomRuntime => ({
@@ -47,7 +48,7 @@ export const createRuntime = (): ShowroomRuntime => ({
   mode: { current: 0 },
   spot: { current: null },
   exposure: { current: 1 },
-  intro: { px: 0 },
+  intro: { px: 0, played: false },
 });
 
 export const RuntimeContext = createContext<ShowroomRuntime | null>(null);

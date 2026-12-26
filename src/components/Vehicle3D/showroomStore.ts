@@ -14,6 +14,8 @@ export interface ShowroomState {
   mounted: boolean;
   /** Vehicles whose 3D model is ready in the showroom, with their selectable components. */
   ready: Readonly<Record<string, readonly ComponentSummary[]>>;
+  /** Vehicles whose model failed to load in the showroom (their 2D render stays; inspection falls back to the overlay viewer). */
+  failed: Readonly<Record<string, string>>;
   /** Vehicle currently being inspected in place, or null in the scroll presentation. */
   inspecting: string | null;
   focus: VehicleComponentKey | null;
@@ -21,7 +23,7 @@ export interface ShowroomState {
   resetToken: number;
 }
 
-let state: ShowroomState = { mounted: false, ready: {}, inspecting: null, focus: null, resetToken: 0 };
+let state: ShowroomState = { mounted: false, ready: {}, failed: {}, inspecting: null, focus: null, resetToken: 0 };
 const listeners = new Set<() => void>();
 
 const set = (patch: Partial<ShowroomState>) => {
@@ -47,10 +49,22 @@ export const showroom = {
       markInspecting(false);
       lockScroll(false);
     }
-    set(mounted ? { mounted } : { mounted, ready: {}, inspecting: null, focus: null });
+    set(mounted ? { mounted } : { mounted, ready: {}, failed: {}, inspecting: null, focus: null });
   },
   setReady(vehicleId: string, components: readonly ComponentSummary[]) {
-    set({ ready: { ...state.ready, [vehicleId]: components } });
+    const failed = { ...state.failed };
+    delete failed[vehicleId];
+    set({ ready: { ...state.ready, [vehicleId]: components }, failed });
+  },
+  /** The vehicle's model was unmounted (outside the loaded window): no longer inspectable in place. */
+  unready(vehicleId: string) {
+    if (!(vehicleId in state.ready)) return;
+    const ready = { ...state.ready };
+    delete ready[vehicleId];
+    set({ ready });
+  },
+  setFailed(vehicleId: string, message: string) {
+    set({ failed: { ...state.failed, [vehicleId]: message } });
   },
   canInspect: (vehicleId: string) => state.mounted && vehicleId in state.ready,
   enter(vehicleId: string) {

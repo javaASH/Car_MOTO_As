@@ -1,6 +1,6 @@
 "use client";
 
-import { ContactShadows } from "@react-three/drei";
+import ContactShadows from "../Lighting/ContactShadows";
 
 interface ShowroomFloorProps {
   width: number;

@@ -52,7 +52,7 @@ export function validateVehicles(vehicles: readonly VehicleDefinition[]): string
 
     const m = v.model3D;
     if (!m) continue;
-    if (m.src !== undefined && !/^\/models\/.+\.glb$/.test(m.src)) errors.push(`${at}: model3D.src must be a .glb under /models/`);
+    if (m.src !== undefined && !/^\/models\/.+\.(glb|gltf)$/.test(m.src)) errors.push(`${at}: model3D.src must be a .glb or .gltf under /models/`);
     if (m.scale !== undefined && !(finite(m.scale) && m.scale > 0)) errors.push(`${at}: model3D.scale must be > 0`);
     if (m.rotationY !== undefined && !finite(m.rotationY)) errors.push(`${at}: model3D.rotationY must be a number`);
     if (m.camera && !(finite(m.camera.azimuth) && finite(m.camera.polar) && m.camera.polar > 0 && m.camera.polar < 180)) {

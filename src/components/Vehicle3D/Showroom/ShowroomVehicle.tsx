@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { ContactShadows } from "@react-three/drei";
+import ContactShadows from "../Lighting/ContactShadows";
 import gsap from "gsap";
 import { MathUtils, Vector3, type Group } from "three";
 import type { VehicleComponentKey, VehicleModelConfig } from "@/types/vehicleModel";
@@ -22,12 +22,16 @@ export interface VehicleProxy {
   sceneEl: HTMLElement;
 }
 
+/** Whether the Phase 2 timeline currently shows a vehicle's 2D figure (GSAP owns its opacity). */
+export function isProxyShown(figure: HTMLElement) {
+  return !(figure.style.visibility === "hidden" || Number(gsap.getProperty(figure, "opacity")) < 0.02);
+}
+
 interface ShowroomVehicleProps {
   proxy: VehicleProxy;
   lowPower: boolean;
   /** Play the arrival from the left once loaded (first vehicle, page at the top). */
   arrive: boolean;
-  onLoaded: (id: string) => void;
 }
 
 /**
@@ -36,7 +40,7 @@ interface ShowroomVehicleProps {
  * the travel line, and rolls the wheels by the distance travelled. Nothing here writes to the DOM
  * or to anything GSAP animates.
  */
-export default function ShowroomVehicle({ proxy, lowPower, arrive, onLoaded }: ShowroomVehicleProps) {
+export default function ShowroomVehicle({ proxy, lowPower, arrive }: ShowroomVehicleProps) {
   const runtime = useRuntime();
   const group = useRef<Group>(null);
   const [prepared, setPrepared] = useState<PreparedVehicle | null>(null);
@@ -53,25 +57,27 @@ export default function ShowroomVehicle({ proxy, lowPower, arrive, onLoaded }: S
     runtime.vehicles.set(id, { group: group.current, prepared, config });
     sceneEl.setAttribute("data-model-ready", "");
     showroom.setReady(id, prepared.components.map(({ key, label, description }) => ({ key, label, description })));
-    onLoaded(id);
     return () => {
       sceneEl.removeAttribute("data-model-ready");
       runtime.vehicles.delete(id);
+      showroom.unready(id);
     };
-  }, [prepared, proxy, runtime, onLoaded]);
+  }, [prepared, proxy, runtime]);
 
   // Arrival from the left: GSAP owns runtime.intro.px; this component only reads it.
   useEffect(() => {
-    if (!prepared || !arrive || window.scrollY > 4) return;
+    if (!prepared || !arrive || runtime.intro.played || window.scrollY > 4) return;
     const { figure } = proxy;
     runtime.intro.px = -(figure.getBoundingClientRect().right + 40);
-    const tween = gsap.to(runtime.intro, { px: 0, duration: 2.2, ease: "power3.out", delay: 0.15 });
+    const tween = gsap.to(runtime.intro, { px: 0, duration: 2.2, ease: "power3.out", delay: 0.15, onComplete: () => { runtime.intro.played = true; } });
     // Inspection starting mid-arrival: complete the arrival first so the car is on its mark.
     const unsubscribe = showroom.subscribe(() => {
       if (showroom.get().inspecting && tween.isActive()) tween.progress(1);
     });
     return () => {
       unsubscribe();
+      // Started (not just a Strict Mode re-run): never replay it when the vehicle remounts.
+      if (tween.progress() > 0) runtime.intro.played = true;
       tween.kill();
       runtime.intro.px = 0;
     };
@@ -86,8 +92,7 @@ export default function ShowroomVehicle({ proxy, lowPower, arrive, onLoaded }: S
     if (!sceneEl) return;
 
     const x = Number(gsap.getProperty(figure, "x")) || 0;
-    const opacity = Number(gsap.getProperty(figure, "opacity"));
-    const hidden = figure.style.visibility === "hidden" || opacity < 0.02;
+    const hidden = !isProxyShown(figure);
     const rest = sceneEl.getBoundingClientRect().left + figure.offsetLeft + figure.offsetWidth / 2 - layout.canvasLeft;
     const intro = arrive ? runtime.intro.px : 0;
     const X = (rest + x + intro - layout.gx) / layout.ppm;

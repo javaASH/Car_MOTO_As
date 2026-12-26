@@ -14,7 +14,8 @@ export default function InspectButton({ vehicleId, label }: InspectButtonProps) 
   const { open, preload, pending } = useInspector();
   const mounted = useShowroom((s) => s.mounted);
   const ready = useShowroom((s) => vehicleId in s.ready);
-  const loading = pending || (mounted && !ready);
+  const failed = useShowroom((s) => vehicleId in s.failed);
+  const loading = pending || (mounted && !ready && !failed);
 
   return (
     <button

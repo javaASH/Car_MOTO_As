@@ -32,9 +32,11 @@ export default function InspectorProvider({ vehicles, children }: InspectorProvi
   const [openId, setOpenId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Desktop: inspect in place inside the homepage showroom. Elsewhere: the full-screen viewer.
+  // Desktop: inspect in place inside the homepage showroom. Elsewhere — or if the showroom could
+  // not load this model — the full-screen viewer (which explains failures and offers a retry).
   const open = useCallback((vehicleId: string) => {
-    if (showroom.get().mounted) {
+    const s = showroom.get();
+    if (s.mounted && !(vehicleId in s.failed)) {
       showroom.enter(vehicleId);
       return;
     }
